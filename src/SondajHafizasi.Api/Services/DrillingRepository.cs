@@ -208,6 +208,15 @@ public sealed class DrillingRepository
         });
     }
 
+    public async Task<bool> DeletePlannedWellAsync(int planId)
+    {
+        await using var conn = OpenConnection();
+        var affected = await conn.ExecuteAsync(
+            "DELETE FROM core.planned_wells WHERE plan_id = @PlanId;",
+            new { PlanId = planId });
+        return affected > 0;
+    }
+
     public async Task<IEnumerable<CrsVerificationDto>> GetCrsVerificationsAsync()
     {
         const string sql = """

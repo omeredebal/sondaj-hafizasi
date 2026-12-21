@@ -71,6 +71,13 @@ app.MapPost("/api/plans", async (CreatePlanRequest req, DrillingRepository repo)
     }
 }).WithTags("Planlama");
 
+// Planlanan kuyuyu sil
+app.MapDelete("/api/plans/{planId:int}", async (int planId, DrillingRepository repo) =>
+{
+    var deleted = await repo.DeletePlannedWellAsync(planId);
+    return deleted ? Results.NoContent() : Results.NotFound(new { error = $"Plan bulunamadı: plan_id={planId}" });
+}).WithTags("Planlama");
+
 // 3B Offset Risk Raporu (Derinlik dilimi + Formasyon + NPT özeti)
 app.MapGet("/api/plans/{planId:int}/risk-report", async (
     int planId,

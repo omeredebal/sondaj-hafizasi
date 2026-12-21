@@ -169,6 +169,7 @@ make backup
 | `GET` | `/api/fields/{fieldId}/wells` | Sahadaki kuyular ve 2B yörünge izdüşümleri (GeoJSON) |
 | `GET` | `/api/plans?fieldId={id}` | Planlanan kuyular |
 | `POST` | `/api/plans` | Yeni sapma istasyonlarından Minimum Curvature ile 3B `LINESTRING ZM` plan oluşturur |
+| `DELETE` | `/api/plans/{planId}` | Planlanan kuyuyu veritabanından siler |
 | `GET` | `/api/plans/{planId}/risk-report?hRadius=1500&vWindow=75` | Derinlik dilimi ve formasyon bazlı 3B NPT risk raporu |
 | `GET` | `/api/plans/{planId}/risk-events.geojson` | Eşleşen komşu risk olayları ve ham DDR kanıtları (GeoJSON) |
 | `GET` | `/api/audit/crs-verifications` | ED50 → TUREF / ETRS89 dönüşüm sapma kayıtları |

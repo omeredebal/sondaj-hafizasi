@@ -304,6 +304,36 @@ body {
   opacity: 1;
 }
 
+.opt-del {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.dropdown-option:hover .opt-del,
+.dropdown-option.selected .opt-del {
+  opacity: 0.72;
+}
+
+.opt-del:hover {
+  opacity: 1 !important;
+  background: #fee2e2;
+  color: var(--critical);
+}
+
+.opt-del svg {
+  width: 13px;
+  height: 13px;
+}
+
 .status-indicator {
   display: inline-flex;
   align-items: center;
