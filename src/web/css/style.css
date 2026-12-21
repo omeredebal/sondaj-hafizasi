@@ -72,10 +72,12 @@ body {
   flex-shrink: 0;
 }
 
-.brand-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--accent);
+.brand-logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
 }
 
 .brand-name {
