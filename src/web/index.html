@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
 </head>
 <body>
   <!-- Üst Tek Satır Araç Çubuğu -->
@@ -232,13 +232,13 @@
 
         <div id="tabAudit" class="tab-body tab-audit-body">
           <div class="audit-cols">
-            <div>
+            <div class="audit-pane">
               <h3>ED50 → TUREF / ETRS89 Dönüşüm Doğrulaması</h3>
-              <div id="crsAuditContainer" class="table-scroll"></div>
+              <div id="crsAuditContainer" class="audit-scroll"></div>
             </div>
-            <div>
+            <div class="audit-pane">
               <h3>MSSQL (tds_fdw) &amp; Oracle NPT Maliyet Federasyonu</h3>
-              <div id="federationContainer" class="table-scroll"></div>
+              <div id="federationContainer" class="audit-scroll"></div>
             </div>
           </div>
         </div>
@@ -297,6 +297,6 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>

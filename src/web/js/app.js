@@ -88,10 +88,25 @@ const state = {
 };
 
 // ============================================================================
-// Harita & API Key Gerektirmeyen Kurumsal Altlıklar
+// Harita & Canvas Renderer (Pan/Zoom sırasında sıfır SVG koridor titremesi)
 // ============================================================================
-const map = L.map("map", { zoomControl: true }).setView([37.65, 41.0], 7);
+const canvasRenderer = L.canvas({ padding: 0.5 });
+const map = L.map("map", {
+  zoomControl: true,
+  preferCanvas: true,
+  renderer: canvasRenderer,
+  zoomAnimation: true,
+  markerZoomAnimation: true,
+}).setView([37.65, 41.0], 7);
 L.control.scale({ metric: true, imperial: false, position: "bottomright" }).addTo(map);
+
+function focusMapPoint(latLng) {
+  if (map.getZoom() < 13) {
+    map.setView(latLng, 14, { animate: true });
+  } else {
+    map.panTo(latLng, { animate: true, duration: 0.35, easeLinearity: 0.25 });
+  }
+}
 
 const basemaps = {
   topo: L.tileLayer(
@@ -420,6 +435,7 @@ function renderSearchCorridor(hRadiusM) {
 
   const polygonLatLngs = buildCapsuleBufferLatLngs(state.planCoords, hRadiusM);
   L.polygon(polygonLatLngs, {
+    renderer: canvasRenderer,
     color: "#235a5c",
     weight: 1.4,
     opacity: 0.55,
@@ -575,7 +591,7 @@ function renderRiskZonesTable(zones) {
       if (match) {
         const marker = state.eventMarkers.get(match.eventId);
         if (marker) {
-          map.flyTo(marker.getLatLng(), 14, { duration: 0.4 });
+          focusMapPoint(marker.getLatLng());
           marker.openPopup();
         }
       }
@@ -658,7 +674,7 @@ function renderRiskEvents(events) {
       const id = Number(tr.dataset.eventId);
       const marker = state.eventMarkers.get(id);
       if (marker) {
-        map.flyTo(marker.getLatLng(), 14, { duration: 0.45 });
+        focusMapPoint(marker.getLatLng());
         marker.openPopup();
       }
     });
@@ -674,15 +690,15 @@ async function loadAuditPanels() {
   const crsEl = document.getElementById("crsAuditContainer");
   crsEl.innerHTML = crsRows.length
     ? `<table>
-        <thead><tr><th>Dönüşüm</th><th>Kontrol Kuyusu</th><th>ΔE (m)</th><th>ΔN (m)</th><th>Radyal Fark</th></tr></thead>
+        <thead><tr><th>Dönüşüm</th><th>Kontrol Kuyusu</th><th class="num">ΔE (m)</th><th class="num">ΔN (m)</th><th class="num">Radyal Fark</th></tr></thead>
         <tbody>${crsRows
           .map(
             (r) => `<tr>
-              <td class="mono">EPSG:${r.sourceSrid} → ${r.targetSrid}</td>
-              <td class="td-strong">${escapeHtml(r.controlPoint)}</td>
-              <td class="mono">${r.deltaEastingM}</td>
-              <td class="mono">${r.deltaNorthingM}</td>
-              <td class="mono td-strong">${r.radialDiffM} m</td>
+              <td class="mono nowrap">EPSG:${r.sourceSrid} → ${r.targetSrid}</td>
+              <td class="td-strong nowrap">${escapeHtml(r.controlPoint)}</td>
+              <td class="mono num nowrap">${Number(r.deltaEastingM).toFixed(3)}</td>
+              <td class="mono num nowrap">${Number(r.deltaNorthingM).toFixed(3)}</td>
+              <td class="mono num td-strong nowrap">${Number(r.radialDiffM).toFixed(3)} m</td>
             </tr>`
           )
           .join("")}</tbody>
@@ -694,16 +710,16 @@ async function loadAuditPanels() {
     fedEl.innerHTML = `<p class="empty">Federasyon profili pasif. Etkinleştirmek için: <code class="mono">make up-federation &amp;&amp; make federation-init</code></p>`;
   } else {
     fedEl.innerHTML = `<table>
-      <thead><tr><th>Kuyu</th><th>Formasyon</th><th>NPT</th><th>Günlük Ücret</th><th>Tahmini Maliyet</th></tr></thead>
+      <thead><tr><th>Kuyu</th><th>Formasyon</th><th class="num">NPT</th><th class="num">Günlük Ücret</th><th class="num">Tahmini Maliyet</th></tr></thead>
       <tbody>${fedRes.rows
-        .slice(0, 10)
+        .slice(0, 12)
         .map(
           (r) => `<tr>
-            <td class="td-strong">${escapeHtml(r.wellName)}</td>
-            <td>${escapeHtml(r.formationName || "-")}</td>
-            <td class="mono">${r.totalNptHours} sa</td>
-            <td class="mono">$${Number(r.dayRateUsd || 0).toLocaleString("en-US")}</td>
-            <td class="mono td-strong">$${Number(r.estimatedNptCostUsd || 0).toLocaleString("en-US")}</td>
+            <td class="td-strong nowrap">${escapeHtml(r.wellName)}</td>
+            <td class="nowrap">${escapeHtml(r.formationName || "-")}</td>
+            <td class="mono num nowrap">${Number(r.totalNptHours).toFixed(1)} sa</td>
+            <td class="mono num nowrap">$${Number(r.dayRateUsd || 0).toLocaleString("en-US")}</td>
+            <td class="mono num td-strong nowrap">$${Number(r.estimatedNptCostUsd || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
           </tr>`
         )
         .join("")}</tbody>

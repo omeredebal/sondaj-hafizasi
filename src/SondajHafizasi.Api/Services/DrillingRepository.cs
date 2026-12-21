@@ -211,10 +211,11 @@ public sealed class DrillingRepository
     public async Task<IEnumerable<CrsVerificationDto>> GetCrsVerificationsAsync()
     {
         const string sql = """
-            SELECT source_srid, target_srid, control_point, delta_easting_m, delta_northing_m, radial_diff_m, notes
+            SELECT DISTINCT ON (source_srid, target_srid)
+                source_srid, target_srid, control_point,
+                delta_easting_m, delta_northing_m, radial_diff_m, notes
             FROM audit.crs_verification_log
-            ORDER BY check_id DESC
-            LIMIT 20;
+            ORDER BY source_srid, target_srid, check_id DESC;
             """;
         await using var conn = OpenConnection();
         return await conn.QueryAsync<CrsVerificationDto>(sql);
