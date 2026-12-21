@@ -1,5 +1,6 @@
 /* ============================================================================
  * Sondaj Hafızası — 3B CBS İş İstasyonu Arayüz Kontrolcüsü
+ * Logo renk sistemi: Navy #0E2233 · Teal #235A5C · Sondaj Turuncusu #D9560B
  * ============================================================================ */
 
 const API_BASE = window.location.protocol === "file:" ? "http://localhost:5050/api" : "/api";
@@ -23,9 +24,9 @@ const SEVERITY_LABELS = {
 
 const SEVERITY_COLORS = {
   CRITICAL: "#b91c1c",
-  HIGH: "#c2410c",
-  MEDIUM: "#1d4ed8",
-  LOW: "#15803d",
+  HIGH: "#d9560b",
+  MEDIUM: "#235a5c",
+  LOW: "#157347",
 };
 
 const PREVIEW_DATA = {
@@ -80,13 +81,14 @@ const state = {
   selectedField: null,
   selectedPlan: null,
   planCoords: [],
+  currentEvents: [],
   eventMarkers: new Map(),
   debounceTimer: null,
   activeBasemap: "topo",
 };
 
 // ============================================================================
-// Harita ve API Key Gerektirmeyen Altlık Katmanları
+// Harita & API Key Gerektirmeyen Kurumsal Altlıklar
 // ============================================================================
 const map = L.map("map", { zoomControl: true }).setView([37.65, 41.0], 7);
 L.control.scale({ metric: true, imperial: false, position: "bottomright" }).addTo(map);
@@ -96,13 +98,13 @@ const basemaps = {
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
     { attribution: "Esri World Topo", maxZoom: 18 }
   ),
+  canvas: L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "Esri Light Gray Canvas", maxZoom: 16 }
+  ),
   satellite: L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     { attribution: "Esri World Imagery", maxZoom: 18 }
-  ),
-  osm: L.tileLayer(
-    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    { attribution: "&copy; OpenStreetMap", maxZoom: 19 }
   ),
 };
 
@@ -121,7 +123,6 @@ const layerWmsHeatmap = L.tileLayer.wms(GEOSERVER_WMS, {
   opacity: 0.72,
 });
 
-// Canlı fare koordinat göstergesi
 map.on("mousemove", (e) => {
   const lat = e.latlng.lat.toFixed(4);
   const lon = e.latlng.lng.toFixed(4);
@@ -152,11 +153,21 @@ function formatSeverity(code) {
   return SEVERITY_LABELS[code] || code;
 }
 
+function paintRangeFill(input) {
+  const min = Number(input.min);
+  const max = Number(input.max);
+  const val = Number(input.value);
+  const pct = ((val - min) / (max - min)) * 100;
+  input.style.background = `linear-gradient(to right, #235a5c 0%, #235a5c ${pct}%, #dfe4e5 ${pct}%, #dfe4e5 100%)`;
+}
+
 // ============================================================================
 // Başlatma
 // ============================================================================
 async function init() {
   bindUIEvents();
+  paintRangeFill(document.getElementById("hRadiusRange"));
+  paintRangeFill(document.getElementById("vWindowRange"));
 
   const indicator = document.getElementById("statusBadge");
   const statusText = document.getElementById("statusText");
@@ -197,7 +208,9 @@ async function onFieldChanged(fieldId) {
 
   document.getElementById("lblSrid").textContent = `EPSG:${field.analysisSrid}`;
   document.getElementById("lblRegion").textContent = field.regionCode;
-  document.getElementById("fieldDesc").textContent = field.description || "";
+  const descEl = document.getElementById("fieldDesc");
+  descEl.textContent = field.description || "";
+  descEl.title = field.description || "";
 
   const tag = document.getElementById("fieldDataBadge");
   tag.textContent = field.isSynthetic ? "Sentetik" : "Açık Veri";
@@ -243,25 +256,25 @@ function renderWellsOnMap(wells) {
     if (w.trajectoryGeoJson) {
       try {
         L.geoJSON(JSON.parse(w.trajectoryGeoJson), {
-          style: { color: "#1e3a5f", weight: 2, opacity: 0.72 },
+          style: { color: "#235a5c", weight: 2.2, opacity: 0.82 },
         }).addTo(layerWells);
       } catch (_) {}
     }
 
     L.circleMarker([w.lat, w.lon], {
-      radius: 5,
-      fillColor: "#0f172a",
+      radius: 5.5,
+      fillColor: "#0e2233",
       color: "#ffffff",
-      weight: 1.8,
+      weight: 2,
       fillOpacity: 1,
     })
-      .bindTooltip(w.wellName, { direction: "top", offset: [0, -6] })
+      .bindTooltip(w.wellName, { direction: "top", offset: [0, -7] })
       .bindPopup(`
         <strong>${escapeHtml(w.wellName)}</strong><br/>
-        <span style="color:#71717a">Kule:</span> ${escapeHtml(w.rigCode || "-")}<br/>
-        <span style="color:#71717a">RKB Kotu:</span> <span class="mono">${w.rkbElevationM} m MSL</span><br/>
-        <span style="color:#71717a">CRS:</span> <span class="mono">EPSG:${w.rawSrid} → ${w.analysisSrid}</span><br/>
-        <span style="color:#71717a">Toplam NPT:</span> <strong class="mono">${w.totalNptHours} saat</strong>
+        <span style="color:#526575">Kule:</span> ${escapeHtml(w.rigCode || "-")}<br/>
+        <span style="color:#526575">RKB Kotu:</span> <span class="mono">${w.rkbElevationM} m MSL</span><br/>
+        <span style="color:#526575">CRS:</span> <span class="mono">EPSG:${w.rawSrid} → ${w.analysisSrid}</span><br/>
+        <span style="color:#526575">Toplam NPT:</span> <strong class="mono">${w.totalNptHours} saat</strong>
       `)
       .addTo(layerWells);
   });
@@ -271,7 +284,6 @@ function renderSearchCorridor(hRadiusM) {
   layerCorridor.clearLayers();
   if (!state.planCoords.length) return;
 
-  // Planlanan kuyu yörüngesinin başlangıç, orta ve bitiş noktaları etrafında yanal yarıçap göstergesi
   const midIdx = Math.floor(state.planCoords.length / 2);
   const anchorPts = [
     state.planCoords[0],
@@ -282,11 +294,11 @@ function renderSearchCorridor(hRadiusM) {
   anchorPts.forEach(([lon, lat]) => {
     L.circle([lat, lon], {
       radius: hRadiusM,
-      color: "#1e3a5f",
-      weight: 1,
-      opacity: 0.28,
-      fillColor: "#1e3a5f",
-      fillOpacity: 0.045,
+      color: "#235a5c",
+      weight: 1.2,
+      opacity: 0.36,
+      fillColor: "#235a5c",
+      fillOpacity: 0.05,
       dashArray: "4, 4",
       interactive: false,
     }).addTo(layerCorridor);
@@ -298,7 +310,7 @@ async function onPlanChanged(planId) {
   if (!plan) return;
   state.selectedPlan = plan;
 
-  document.getElementById("lblPlanRkb").textContent = `${plan.rkbElevationM} m MSL`;
+  document.getElementById("lblPlanRkb").textContent = `${plan.rkbElevationM} m`;
   document.getElementById("planDesc").textContent = plan.description || "";
 
   layerPlan.clearLayers();
@@ -309,7 +321,7 @@ async function onPlanChanged(planId) {
     state.planCoords = parsed.coordinates || [];
 
     const gj = L.geoJSON(parsed, {
-      style: { color: "#b45309", weight: 3.5, dashArray: "7, 5" },
+      style: { color: "#d9560b", weight: 3.5, dashArray: "7, 5" },
     })
       .bindPopup(`<strong>Plan: ${escapeHtml(plan.planName)}</strong><br/>RKB: ${plan.rkbElevationM} m MSL`)
       .addTo(layerPlan);
@@ -350,6 +362,7 @@ async function runRiskAnalysis() {
       eventsList = PREVIEW_DATA.riskEvents;
     }
 
+    state.currentEvents = eventsList;
     renderKpis(report.summary);
     renderRiskZonesTable(report.zones || []);
     renderRiskEvents(eventsList);
@@ -394,10 +407,10 @@ function renderRiskZonesTable(zones) {
       <tbody>
         ${zones
           .map((z) => {
-            const pct = Math.max(6, Math.min(100, Math.round((z.riskScore / maxScore) * 100)));
-            const color = SEVERITY_COLORS[z.maxSeverity] || "#1d4ed8";
+            const pct = Math.max(8, Math.min(100, Math.round((z.riskScore / maxScore) * 100)));
+            const color = SEVERITY_COLORS[z.maxSeverity] || "#235a5c";
             return `
-              <tr>
+              <tr class="clickable" data-formation="${escapeHtml(z.formationName)}" data-event-type="${escapeHtml(z.eventType)}">
                 <td class="mono">${z.tvdssBinStartM} – ${z.tvdssBinEndM} m</td>
                 <td class="td-strong">${escapeHtml(z.formationName)}</td>
                 <td>${escapeHtml(formatEventType(z.eventType))}</td>
@@ -419,6 +432,26 @@ function renderRiskZonesTable(zones) {
           .join("")}
       </tbody>
     </table>`;
+
+  // Risk profilindeki bir satıra tıklandığında ilgili olay haritada odaklanır
+  el.querySelectorAll("tr.clickable").forEach((tr) => {
+    tr.addEventListener("click", () => {
+      el.querySelectorAll("tr.row-selected").forEach((r) => r.classList.remove("row-selected"));
+      tr.classList.add("row-selected");
+      const form = tr.dataset.formation;
+      const evType = tr.dataset.eventType;
+      const match = state.currentEvents.find(
+        (e) => e.formationName === form && e.eventType === evType
+      );
+      if (match) {
+        const marker = state.eventMarkers.get(match.eventId);
+        if (marker) {
+          map.flyTo(marker.getLatLng(), 14, { duration: 0.4 });
+          marker.openPopup();
+        }
+      }
+    });
+  });
 }
 
 function renderRiskEvents(events) {
@@ -427,27 +460,27 @@ function renderRiskEvents(events) {
   state.eventMarkers.clear();
 
   events.forEach((ev) => {
-    const color = SEVERITY_COLORS[ev.severity] || "#1d4ed8";
+    const color = SEVERITY_COLORS[ev.severity] || "#235a5c";
     const marker = L.circleMarker([ev.lat, ev.lon], {
-      radius: ev.severity === "CRITICAL" ? 7.5 : 6,
+      radius: ev.severity === "CRITICAL" ? 7.5 : 6.2,
       fillColor: color,
       color: "#ffffff",
-      weight: 1.8,
-      fillOpacity: 0.94,
+      weight: 2,
+      fillOpacity: 0.96,
     }).bindPopup(`
-      <div style="max-width:290px">
+      <div style="max-width:295px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
           <strong>${escapeHtml(formatEventType(ev.eventType))}</strong>
           <span class="sev sev-${ev.severity}">${formatSeverity(ev.severity)}</span>
         </div>
-        <div style="color:#71717a;font-size:11.5px;margin-bottom:7px">
+        <div style="color:#526575;font-size:11.5px;margin-bottom:7px">
           ${escapeHtml(ev.wellName)} · ${escapeHtml(ev.formationName)} · ${escapeHtml(ev.reportDate)}
         </div>
-        <div class="mono" style="font-size:11px;padding:6px 8px;background:#f4f4f5;border-radius:5px;margin-bottom:7px">
+        <div class="mono" style="font-size:11.5px;padding:6px 8px;background:#f0f2f1;border-radius:5px;margin-bottom:7px;color:#0e2233">
           MD ${ev.mdStartM} m · TVDSS ${ev.tvdssM} m<br/>
           Yanal ${ev.horizontalDistM} m · ΔZ ±${ev.verticalDiffM} m · NPT ${ev.nptHours} sa
         </div>
-        <div style="font-size:12px;color:#3f3f46">"${escapeHtml(ev.rawDdrText)}"</div>
+        <div style="font-size:12px;color:#2b3e4f">"${escapeHtml(ev.rawDdrText)}"</div>
       </div>
     `);
     marker.addTo(layerRiskEvents);
@@ -478,11 +511,11 @@ function renderRiskEvents(events) {
           .map(
             (e) => `
           <tr class="clickable" data-event-id="${e.eventId}">
-            <td><span class="td-strong">${escapeHtml(e.wellName)}</span><br/><span class="mono" style="font-size:11px;color:#71717a">${escapeHtml(e.reportDate)}</span></td>
-            <td>${escapeHtml(e.formationName)}</td>
+            <td><span class="td-strong">${escapeHtml(e.wellName)}</span><br/><span class="mono" style="font-size:11px;color:#526575">${escapeHtml(e.reportDate)}</span></td>
+            <td class="td-strong">${escapeHtml(e.formationName)}</td>
             <td><span class="sev sev-${e.severity}">${escapeHtml(formatEventType(e.eventType))}</span></td>
-            <td class="mono">${e.mdStartM} m<br/><span style="color:#71717a">${e.tvdssM} m</span></td>
-            <td class="mono">${e.horizontalDistM} m<br/><span style="color:#71717a">±${e.verticalDiffM} m</span></td>
+            <td class="mono">${e.mdStartM} m<br/><span style="color:#526575">${e.tvdssM} m</span></td>
+            <td class="mono">${e.horizontalDistM} m<br/><span style="color:#526575">±${e.verticalDiffM} m</span></td>
             <td class="mono td-strong">${e.nptHours} sa</td>
             <td class="ddr-text">${escapeHtml(e.rawDdrText)}</td>
           </tr>`
@@ -517,7 +550,7 @@ async function loadAuditPanels() {
           .map(
             (r) => `<tr>
               <td class="mono">EPSG:${r.sourceSrid} → ${r.targetSrid}</td>
-              <td>${escapeHtml(r.controlPoint)}</td>
+              <td class="td-strong">${escapeHtml(r.controlPoint)}</td>
               <td class="mono">${r.deltaEastingM}</td>
               <td class="mono">${r.deltaNorthingM}</td>
               <td class="mono td-strong">${r.radialDiffM} m</td>
@@ -537,7 +570,7 @@ async function loadAuditPanels() {
         .slice(0, 10)
         .map(
           (r) => `<tr>
-            <td>${escapeHtml(r.wellName)}</td>
+            <td class="td-strong">${escapeHtml(r.wellName)}</td>
             <td>${escapeHtml(r.formationName || "-")}</td>
             <td class="mono">${r.totalNptHours} sa</td>
             <td class="mono">$${Number(r.dayRateUsd || 0).toLocaleString("en-US")}</td>
@@ -563,9 +596,6 @@ function switchBasemap(key) {
   basemaps[key].bringToBack();
   state.activeBasemap = key;
 
-  const pane = document.querySelector(".map-pane");
-  pane.classList.toggle("basemap-osm", key === "osm");
-
   document.querySelectorAll(".seg-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.basemap === key);
   });
@@ -573,7 +603,7 @@ function switchBasemap(key) {
 
 function scheduleRiskRefresh() {
   clearTimeout(state.debounceTimer);
-  state.debounceTimer = setTimeout(runRiskAnalysis, 200);
+  state.debounceTimer = setTimeout(runRiskAnalysis, 180);
 }
 
 function bindUIEvents() {
@@ -583,11 +613,13 @@ function bindUIEvents() {
   const hRange = document.getElementById("hRadiusRange");
   const vRange = document.getElementById("vWindowRange");
   hRange.addEventListener("input", () => {
+    paintRangeFill(hRange);
     document.getElementById("hRadiusVal").textContent = hRange.value;
     renderSearchCorridor(Number(hRange.value));
     scheduleRiskRefresh();
   });
   vRange.addEventListener("input", () => {
+    paintRangeFill(vRange);
     document.getElementById("vWindowVal").textContent = vRange.value;
     scheduleRiskRefresh();
   });
@@ -618,7 +650,6 @@ function bindUIEvents() {
     });
   });
 
-  // Yeni Plan Modalı
   const modal = document.getElementById("planModal");
   const closeModal = () => modal.classList.add("hidden");
   document.getElementById("btnOpenPlanModal").addEventListener("click", () => modal.classList.remove("hidden"));

@@ -11,17 +11,20 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=3" />
 </head>
 <body>
   <!-- Üst Tek Satır Araç Çubuğu -->
   <header class="topbar">
     <div class="topbar-left">
       <div class="brand">
-        <img class="brand-logo" src="assets/logo-mark.png?v=2" alt="Sondaj Hafızası logosu" width="30" height="30" />
-        <span class="brand-name">Sondaj Hafızası</span>
+        <img class="brand-logo" src="assets/logo-mark.png?v=2" alt="Sondaj Hafızası" width="32" height="32" />
+        <div class="brand-copy">
+          <span class="brand-name">Sondaj Hafızası</span>
+          <span class="brand-sub">3B CBS · PostGIS</span>
+        </div>
       </div>
 
       <span class="divider" aria-hidden="true"></span>
@@ -42,17 +45,17 @@
         <span class="status-dot"></span>
         <span id="statusText">Bağlanıyor</span>
       </div>
-      <button id="btnOpenPlanModal" class="btn-primary" type="button">Yeni Plan</button>
+      <button id="btnOpenPlanModal" class="btn-primary" type="button">+ Yeni Plan</button>
     </div>
   </header>
 
-  <!-- Ana Çalışma Alanı -->
+  <!-- Ana Çalışma Alanı (100vh Sabit, Sayfa Kaydırmasız) -->
   <main class="shell">
-    <!-- Sol Dar Kontrol Kenar Çubuğu -->
+    <!-- Sol Dar Kontrol Paneli (Kaydırmasız, Net Okunaklı) -->
     <aside class="inspector">
       <section class="group">
         <div class="group-head">
-          <h2>Saha &amp; Referans</h2>
+          <h2>Saha Referansı</h2>
           <span id="fieldDataBadge" class="meta-tag">—</span>
         </div>
         <dl class="kv-list">
@@ -65,11 +68,11 @@
             <dd class="mono" id="lblRegion">—</dd>
           </div>
           <div>
-            <dt>Plan Kotu</dt>
+            <dt>Plan RKB</dt>
             <dd class="mono" id="lblPlanRkb">—</dd>
           </div>
         </dl>
-        <p class="caption" id="fieldDesc"></p>
+        <p class="caption" id="fieldDesc" title=""></p>
       </section>
 
       <section class="group">
@@ -97,7 +100,7 @@
 
       <section class="group">
         <div class="group-head">
-          <h2>Katmanlar</h2>
+          <h2>Harita Katmanları</h2>
         </div>
         <div class="layer-list">
           <label class="check-row">
@@ -119,25 +122,25 @@
         </div>
       </section>
 
-      <section class="group">
+      <section class="group group-last">
         <div class="group-head">
           <h2>Altlık Harita</h2>
         </div>
         <div class="segmented" role="group" aria-label="Altlık harita seçimi">
           <button type="button" class="seg-btn active" data-basemap="topo">Topografik</button>
+          <button type="button" class="seg-btn" data-basemap="canvas">Sade</button>
           <button type="button" class="seg-btn" data-basemap="satellite">Uydu</button>
-          <button type="button" class="seg-btn" data-basemap="osm">Harita</button>
         </div>
       </section>
 
       <footer class="inspector-foot">
-        Türkiye kara sahaları sentetik test verisidir; Volve Kuzey Denizi verisi Equinor açık WITSML 1.4.1 formatındadır.
+        TR sahaları sentetik test · Volve açık WITSML verisidir.
       </footer>
     </aside>
 
-    <!-- Sağ Ana Alan: Metrik Şeridi + Harita + Analiz Tabloları -->
+    <!-- Sağ Ana Alan: Metrik Şeridi + Harita + Analiz Çekmecesi -->
     <section class="stage">
-      <!-- Tek Satır Sade Metrik Şeridi -->
+      <!-- Tek Satır Yüksek Kontrastlı Metrik Şeridi -->
       <div class="metrics-strip">
         <div class="metric">
           <span class="metric-label">Eşleşen Komşu Olay</span>
@@ -149,11 +152,11 @@
         </div>
         <div class="metric">
           <span class="metric-label">En Riskli Formasyon</span>
-          <strong class="metric-value" id="kpiFormation">—</strong>
+          <strong class="metric-value metric-teal" id="kpiFormation">—</strong>
         </div>
         <div class="metric">
           <span class="metric-label">En Yüksek Risk Skoru</span>
-          <strong class="metric-value mono" id="kpiScore">—</strong>
+          <strong class="metric-value mono metric-orange" id="kpiScore">—</strong>
         </div>
       </div>
 
@@ -163,11 +166,11 @@
 
         <div class="map-coords mono" id="mapCoords">37.4500° K · 42.3200° D</div>
 
-        <!-- Faz 3 (Opsiyonel) Canlı Matkap Uyarı Paneli (yalnızca uyarı geldiğinde açılır) -->
+        <!-- Faz 3 (Opsiyonel) Canlı Matkap Uyarı Paneli -->
         <div id="liveAlertPanel" class="live-alert-panel hidden" aria-live="polite">
           <div class="live-alert-head">
             <span class="live-pulse"></span>
-            <strong>Canlı Sondaj Uyarısı (RabbitMQ · SignalR)</strong>
+            <strong>Canlı Sondaj Uyarısı</strong>
             <button id="btnCloseLiveAlert" class="btn-ghost" type="button" aria-label="Gizle">✕</button>
           </div>
           <ul id="liveAlertList" class="live-alert-list"></ul>
@@ -175,19 +178,19 @@
 
         <div class="map-legend">
           <span class="leg"><i class="sw sw-well"></i>Kuyu</span>
-          <span class="leg"><i class="sw sw-plan"></i>Plan</span>
+          <span class="leg"><i class="sw sw-plan"></i>Planlanan Kuyu</span>
           <span class="leg"><i class="sw sw-critical"></i>Kritik</span>
           <span class="leg"><i class="sw sw-high"></i>Yüksek</span>
           <span class="leg"><i class="sw sw-medium"></i>Orta</span>
         </div>
       </div>
 
-      <!-- Alt Mühendislik Analiz Çekmecesi -->
+      <!-- Alt Mühendislik Analiz Paneli -->
       <div class="drawer">
         <div class="tabs-bar">
           <div class="tabs">
             <button class="tab active" data-tab="tabProfile" type="button">
-              Risk Profili <span class="tab-count mono" id="cntZones">0</span>
+              Risk Profili (TVDSS) <span class="tab-count mono" id="cntZones">0</span>
             </button>
             <button class="tab" data-tab="tabEvents" type="button">
               Komşu Olaylar &amp; DDR <span class="tab-count mono" id="cntEvents">0</span>
@@ -233,7 +236,7 @@
       <div class="modal-head">
         <div>
           <h2 id="modalTitle">Yeni Kuyu Planı</h2>
-          <p class="caption">Sapma istasyonları Minimum Curvature ile 3B <code class="mono">LINESTRING ZM</code>'ye çevrilir.</p>
+          <p class="caption">Sapma istasyonları Minimum Curvature ile 3B <code class="mono">LINESTRING ZM</code> geometrisine dönüştürülür.</p>
         </div>
         <button id="btnClosePlanModal" class="btn-ghost" type="button" aria-label="Kapat">✕</button>
       </div>
@@ -258,7 +261,7 @@
         </div>
         <div class="field">
           <label for="inpStations">Sapma İstasyonları (her satır: <span class="mono">MD, Eğim°, Azimut°</span>)</label>
-          <textarea id="inpStations" class="mono" rows="6" required>0, 0, 0
+          <textarea id="inpStations" class="mono" rows="5" required>0, 0, 0
 600, 1.0, 125
 1300, 14.0, 130
 2100, 22.0, 132
@@ -278,6 +281,6 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>
