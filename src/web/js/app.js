@@ -124,11 +124,11 @@ const layerWmsHeatmap = L.tileLayer.wms(GEOSERVER_WMS, {
 });
 
 map.on("mousemove", (e) => {
-  const lat = e.latlng.lat.toFixed(4);
-  const lon = e.latlng.lng.toFixed(4);
+  const latStr = Math.abs(e.latlng.lat).toFixed(4);
+  const lonStr = Math.abs(e.latlng.lng).toFixed(4);
   const ns = e.latlng.lat >= 0 ? "K" : "G";
   const ew = e.latlng.lng >= 0 ? "D" : "B";
-  document.getElementById("mapCoords").textContent = `${Math.abs(lat)}° ${ns} · ${Math.abs(lon)}° ${ew}`;
+  document.getElementById("mapCoords").textContent = `${latStr}° ${ns} · ${lonStr}° ${ew}`;
 });
 
 // Yardımcılar
@@ -194,10 +194,22 @@ async function init() {
   }
 }
 
+function shortFieldName(name) {
+  return String(name ?? "").replace(/\s*\([^)]*\)\s*/g, "").trim();
+}
+
+function conciseFieldSummary(field) {
+  if (field.fieldCode === "GABAR-SYN") return "ED50 UTM 38N (23038) → TUREF TM42 · RKB 1180–1520 m";
+  if (field.fieldCode === "BATMAN-SYN") return "ED50 UTM 37N (23037) → TUREF TM42 · RKB 640–725 m";
+  if (field.fieldCode === "ADIYAMAN-SYN") return "ED50 UTM 37N (23037) → TUREF TM39 · RKB 720–860 m";
+  if (field.fieldCode === "VOLVE-15-9") return "ED50 UTM 31N (23031) → ETRS89 UTM 31N · Blok 15/9";
+  return field.description || "";
+}
+
 function renderFieldDropdown() {
   const sel = document.getElementById("fieldSelect");
   sel.innerHTML = state.fields
-    .map((f) => `<option value="${f.fieldId}">${escapeHtml(f.name)}</option>`)
+    .map((f) => `<option value="${f.fieldId}">${escapeHtml(shortFieldName(f.name))}</option>`)
     .join("");
 }
 
@@ -209,7 +221,7 @@ async function onFieldChanged(fieldId) {
   document.getElementById("lblSrid").textContent = `EPSG:${field.analysisSrid}`;
   document.getElementById("lblRegion").textContent = field.regionCode;
   const descEl = document.getElementById("fieldDesc");
-  descEl.textContent = field.description || "";
+  descEl.textContent = conciseFieldSummary(field);
   descEl.title = field.description || "";
 
   const tag = document.getElementById("fieldDataBadge");
@@ -280,29 +292,62 @@ function renderWellsOnMap(wells) {
   });
 }
 
+function buildCapsuleBufferLatLngs(coords, radiusM) {
+  // Başlangıç ve bitiş noktası etrafında gerçek metrik tek parça kapsül (stadyum) tampon poligonu
+  const p0 = coords[0];
+  const p1 = coords[coords.length - 1];
+  const midLatRad = (((p0[1] + p1[1]) / 2) * Math.PI) / 180;
+  const mPerDegLat = 111320.0;
+  const mPerDegLon = 111320.0 * Math.cos(midLatRad);
+
+  const dx = (p1[0] - p0[0]) * mPerDegLon;
+  const dy = (p1[1] - p0[1]) * mPerDegLat;
+  const len = Math.hypot(dx, dy);
+
+  const toLatLng = (baseLon, baseLat, offX, offY) => [
+    baseLat + offY / mPerDegLat,
+    baseLon + offX / mPerDegLon,
+  ];
+
+  // Düşey kuyuysa (yanal izdüşüm < 5 m) tek temiz daire poligonu çiz
+  const steps = 28;
+  const ring = [];
+  if (len < 5.0) {
+    for (let i = 0; i < steps * 2; i++) {
+      const a = (i / (steps * 2)) * Math.PI * 2;
+      ring.push(toLatLng(p0[0], p0[1], Math.cos(a) * radiusM, Math.sin(a) * radiusM));
+    }
+    return ring;
+  }
+
+  const baseAngle = Math.atan2(dy, dx);
+  // Bitiş ucu yarım yayı (baseAngle - pi/2 -> baseAngle + pi/2)
+  for (let i = 0; i <= steps; i++) {
+    const a = baseAngle - Math.PI / 2 + (i / steps) * Math.PI;
+    ring.push(toLatLng(p1[0], p1[1], Math.cos(a) * radiusM, Math.sin(a) * radiusM));
+  }
+  // Başlangıç ucu yarım yayı (baseAngle + pi/2 -> baseAngle + 3*pi/2)
+  for (let i = 0; i <= steps; i++) {
+    const a = baseAngle + Math.PI / 2 + (i / steps) * Math.PI;
+    ring.push(toLatLng(p0[0], p0[1], Math.cos(a) * radiusM, Math.sin(a) * radiusM));
+  }
+  return ring;
+}
+
 function renderSearchCorridor(hRadiusM) {
   layerCorridor.clearLayers();
   if (!state.planCoords.length) return;
 
-  const midIdx = Math.floor(state.planCoords.length / 2);
-  const anchorPts = [
-    state.planCoords[0],
-    state.planCoords[midIdx],
-    state.planCoords[state.planCoords.length - 1],
-  ];
-
-  anchorPts.forEach(([lon, lat]) => {
-    L.circle([lat, lon], {
-      radius: hRadiusM,
-      color: "#235a5c",
-      weight: 1.2,
-      opacity: 0.36,
-      fillColor: "#235a5c",
-      fillOpacity: 0.05,
-      dashArray: "4, 4",
-      interactive: false,
-    }).addTo(layerCorridor);
-  });
+  const polygonLatLngs = buildCapsuleBufferLatLngs(state.planCoords, hRadiusM);
+  L.polygon(polygonLatLngs, {
+    color: "#235a5c",
+    weight: 1.4,
+    opacity: 0.55,
+    fillColor: "#235a5c",
+    fillOpacity: 0.08,
+    dashArray: "5, 5",
+    interactive: false,
+  }).addTo(layerCorridor);
 }
 
 async function onPlanChanged(planId) {
@@ -310,8 +355,11 @@ async function onPlanChanged(planId) {
   if (!plan) return;
   state.selectedPlan = plan;
 
-  document.getElementById("lblPlanRkb").textContent = `${plan.rkbElevationM} m`;
-  document.getElementById("planDesc").textContent = plan.description || "";
+  document.getElementById("lblPlanRkb").textContent = `${Number(plan.rkbElevationM).toFixed(1)} m`;
+  const planNote = document.getElementById("planDesc");
+  const mdSpan = plan.maxMdM ? `${Number(plan.minMdM ?? 0).toFixed(0)} – ${Number(plan.maxMdM).toFixed(0)} m MD` : "";
+  planNote.textContent = mdSpan ? `${plan.planName} · ${mdSpan} · RKB ${Number(plan.rkbElevationM).toFixed(0)} m` : (plan.description || "");
+  planNote.title = plan.description || "";
 
   layerPlan.clearLayers();
   state.planCoords = [];
@@ -375,9 +423,9 @@ async function runRiskAnalysis() {
 
 function renderKpis(summary) {
   document.getElementById("kpiEvents").textContent = summary.totalMatchedEvents ?? 0;
-  document.getElementById("kpiNpt").textContent = `${summary.totalHistoricalNptHours ?? 0} saat`;
+  document.getElementById("kpiNpt").textContent = `${Number(summary.totalHistoricalNptHours ?? 0).toFixed(1)} saat`;
   document.getElementById("kpiFormation").textContent = summary.topFormation || "—";
-  document.getElementById("kpiScore").textContent = summary.highestRiskScore ?? 0;
+  document.getElementById("kpiScore").textContent = Number(summary.highestRiskScore ?? 0).toFixed(1);
 }
 
 function renderRiskZonesTable(zones) {
@@ -396,10 +444,10 @@ function renderRiskZonesTable(zones) {
           <th>TVDSS Derinlik</th>
           <th>Formasyon</th>
           <th>Risk Türü</th>
-          <th>Komşu Kuyu</th>
-          <th>Olay</th>
-          <th>Toplam NPT</th>
-          <th>En Yakın</th>
+          <th class="num">Komşu Kuyu</th>
+          <th class="num">Olay</th>
+          <th class="num">Toplam NPT</th>
+          <th class="num">En Yakın</th>
           <th>Şiddet</th>
           <th>Risk Skoru</th>
         </tr>
@@ -414,17 +462,17 @@ function renderRiskZonesTable(zones) {
                 <td class="mono">${z.tvdssBinStartM} – ${z.tvdssBinEndM} m</td>
                 <td class="td-strong">${escapeHtml(z.formationName)}</td>
                 <td>${escapeHtml(formatEventType(z.eventType))}</td>
-                <td class="mono">${z.offsetWellCount}</td>
-                <td class="mono">${z.eventCount}</td>
-                <td class="mono td-strong">${z.totalNptHours} sa</td>
-                <td class="mono">${z.minHorizontalDistM} m</td>
+                <td class="mono num">${z.offsetWellCount}</td>
+                <td class="mono num">${z.eventCount}</td>
+                <td class="mono num td-strong">${Number(z.totalNptHours).toFixed(1)} sa</td>
+                <td class="mono num">${Number(z.minHorizontalDistM).toFixed(1)} m</td>
                 <td><span class="sev sev-${z.maxSeverity}">${formatSeverity(z.maxSeverity)}</span></td>
                 <td>
                   <div class="score-cell">
                     <span class="score-track">
                       <span class="score-fill" style="width:${pct}%;background:${color}"></span>
                     </span>
-                    <span class="mono td-strong">${z.riskScore}</span>
+                    <span class="mono td-strong score-val">${Number(z.riskScore).toFixed(1)}</span>
                   </div>
                 </td>
               </tr>`;
