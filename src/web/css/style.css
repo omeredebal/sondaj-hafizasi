@@ -58,6 +58,7 @@ body {
  * 1. Üst Tek Satır Araç Çubuğu (48px sabit)
  * ========================================================================== */
 .topbar {
+  position: relative;
   height: 48px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -67,7 +68,7 @@ body {
   justify-content: space-between;
   gap: 14px;
   flex-shrink: 0;
-  z-index: 30;
+  z-index: 1200;
 }
 
 .topbar-left,
@@ -672,6 +673,8 @@ input[type="range"]::-webkit-slider-thumb:hover {
 /* Harita Alanı */
 .map-pane {
   position: relative;
+  isolation: isolate;
+  z-index: 1;
   border-bottom: 1px solid var(--border);
   min-height: 0;
 }
@@ -1089,7 +1092,7 @@ thead th.num {
   background: rgba(14, 34, 51, 0.48);
   display: grid;
   place-items: center;
-  z-index: 1000;
+  z-index: 2000;
   padding: 16px;
 }
 
