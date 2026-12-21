@@ -1,0 +1,4 @@
+# Pyrefly yapılandırması — proje kökünden (sondaj-hafizasi/) açıldığında
+search-path = ["."]
+python-interpreter-path = ".venv/bin/python"
+project-excludes = ["**/.venv/**", "**/__pycache__/**"]

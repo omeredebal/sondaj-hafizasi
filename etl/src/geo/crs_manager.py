@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Dict, Tuple
+from typing import Any, Dict, Tuple
 
 try:
     from pyproj import CRS, Proj, Transformer
@@ -103,7 +103,7 @@ def compare_ed50_transformations(
     raw_y: float,
     source_srid: int,
     target_srid: int,
-) -> Dict[str, float]:
+) -> Dict[str, Any]:
     """Varsayılan PROJ dönüşümü ile 3-parametre/farklı datum dönüşümü sapmasını ölçer."""
     if not HAS_PYPROJ:
         raise RuntimeError("pyproj gereklidir.")

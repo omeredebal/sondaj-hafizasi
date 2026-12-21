@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from etl.src.nlp.iadc_codes import IADC_CODE_MAP
 
@@ -167,8 +167,8 @@ def extract_drilling_event(
 
 
 def evaluate_extractor_metrics(
-    labeled_samples: List[Dict[str, str]],
-) -> Dict[str, float]:
+    labeled_samples: List[Dict[str, Any]],
+) -> Dict[str, Any]:
     """Etiketli örnek kümesi üzerinde mikro Precision / Recall / F1 hesaplar."""
     tp = fp = fn = 0
     for item in labeled_samples:

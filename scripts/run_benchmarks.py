@@ -61,7 +61,9 @@ def run_benchmark() -> dict:
 
             # 1) İndekssiz ölçüm (Seq Scan)
             cur.execute(query)
-            no_idx_plan = cur.fetchone()[0][0]
+            no_idx_row = cur.fetchone()
+            assert no_idx_row is not None
+            no_idx_plan = no_idx_row[0][0]
             no_idx_ms = float(no_idx_plan["Execution Time"])
 
             # 2) N-Boyutlu 3B GiST İndeks oluşturma
@@ -73,7 +75,9 @@ def run_benchmark() -> dict:
 
             # 3) 3B GiST İndeksli ölçüm
             cur.execute(query)
-            idx_plan = cur.fetchone()[0][0]
+            idx_row = cur.fetchone()
+            assert idx_row is not None
+            idx_plan = idx_row[0][0]
             idx_ms = float(idx_plan["Execution Time"])
 
             speedup = round(no_idx_ms / idx_ms, 1) if idx_ms > 0 else 0.0

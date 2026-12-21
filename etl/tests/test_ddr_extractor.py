@@ -53,6 +53,7 @@ class TestDdrExtractor(unittest.TestCase):
             npt_hours=15.0,
         )
         self.assertIsNotNone(ev)
+        assert ev is not None
         self.assertEqual(ev.event_type, "LOST_CIRCULATION")
         self.assertEqual(ev.extraction_method, "IADC_CODE")
         self.assertEqual(ev.confidence, 1.0)

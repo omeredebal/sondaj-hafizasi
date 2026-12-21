@@ -41,6 +41,13 @@ logging.basicConfig(
 logger = logging.getLogger("sondaj.etl")
 
 
+def _fetchone_int(cur: psycopg.Cursor) -> int:
+    row = cur.fetchone()
+    if row is None:
+        raise RuntimeError("Beklenen RETURNING satırı dönmedi.")
+    return int(row[0])
+
+
 def _find_formation_at_md(
     formations: List[FormationTopRecord], md_m: float
 ) -> Optional[str]:
@@ -105,7 +112,7 @@ def load_payload(conn: psycopg.Connection, payload: AdapterPayload, source_label
                     f.is_synthetic,
                 ),
             )
-            field_id_map[f.field_code] = cur.fetchone()[0]
+            field_id_map[f.field_code] = _fetchone_int(cur)
             stats["fields"] += 1
 
         # 2. Kuyular, 3B Yörüngeler, Formasyonlar ve DDR Olayları
@@ -198,7 +205,7 @@ def load_payload(conn: psycopg.Connection, payload: AdapterPayload, source_label
                     w.is_synthetic,
                 ),
             )
-            well_id = cur.fetchone()[0]
+            well_id = _fetchone_int(cur)
 
             # Wellbore
             cur.execute(
@@ -211,7 +218,7 @@ def load_payload(conn: psycopg.Connection, payload: AdapterPayload, source_label
                 """,
                 (well_id, w.wellbore_name, computed[-1].md_m, w.spud_date, w.completion_date),
             )
-            wellbore_id = cur.fetchone()[0]
+            wellbore_id = _fetchone_int(cur)
 
             # Tekrarlı yüklemelerde temizlik
             cur.execute("DELETE FROM core.survey_stations WHERE wellbore_id = %s", (wellbore_id,))

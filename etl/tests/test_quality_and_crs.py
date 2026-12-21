@@ -35,12 +35,14 @@ class TestQualityAndCrs(unittest.TestCase):
     def test_event_depth_out_of_range_rejected(self) -> None:
         issue = validate_event_depth(md_m=4200.0, min_md_m=0.0, max_md_m=3500.0)
         self.assertIsNotNone(issue)
+        assert issue is not None
         self.assertEqual(issue.rule_name, "EVENT_MD_OUT_OF_RANGE")
 
     def test_swapped_xy_caught_by_bbox(self) -> None:
         # Batman kutusu (40.4, 37.3, 41.9, 38.4); enlem ve boylam ters gelirse yakalanır
         issue = validate_geographic_bounds(lon=37.88, lat=41.13, expected_bbox=(40.4, 37.3, 41.9, 38.4))
         self.assertIsNotNone(issue)
+        assert issue is not None
         self.assertEqual(issue.rule_name, "CRS_OUT_OF_BOUNDS")
 
 
