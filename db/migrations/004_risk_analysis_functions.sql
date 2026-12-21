@@ -126,10 +126,15 @@ SELECT
             ELSE 4
         END)
     ]::VARCHAR                                                                       AS max_severity,
+    -- 0-100 arası şeffaf, monoton artan bileşik risk indeksi
     ROUND((
-        COUNT(*) * 15.0
-        + COALESCE(SUM(me.npt_hours), 0) * 0.8
-        + (1.0 - LEAST(MIN(me.horizontal_dist_m) / NULLIF(p_horizontal_radius_m, 0), 1.0)) * 25.0
+        100.0 * (
+            1.0 - EXP(-(
+                COUNT(*) * 15.0
+                + COALESCE(SUM(me.npt_hours), 0) * 0.8
+                + (1.0 - LEAST(MIN(me.horizontal_dist_m) / NULLIF(p_horizontal_radius_m, 0), 1.0)) * 25.0
+            ) / 75.0)
+        )
     )::numeric, 1)::DOUBLE PRECISION                                                 AS risk_score
 FROM matched_events me
 GROUP BY 1, 2, 3, 4

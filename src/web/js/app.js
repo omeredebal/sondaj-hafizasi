@@ -529,6 +529,39 @@ function renderKpis(summary) {
   document.getElementById("kpiScore").textContent = Number(summary.highestRiskScore ?? 0).toFixed(1);
 }
 
+function populatePlanModalDefaults() {
+  const field = state.selectedField;
+  if (!field) return;
+
+  const prefixMap = {
+    "GABAR-SYN": { prefix: "GBR", rkb: 1350, td: 4200, azi: 128 },
+    "BATMAN-SYN": { prefix: "BTM", rkb: 685, td: 3550, azi: 135 },
+    "ADIYAMAN-SYN": { prefix: "ADY", rkb: 790, td: 3650, azi: 132 },
+    "TRAKYA-SYN": { prefix: "TRK", rkb: 105, td: 3150, azi: 118 },
+    "VOLVE-15-9": { prefix: "VOLVE-15-9-F", rkb: 54.9, td: 3250, azi: 120 },
+  };
+  const cfg = prefixMap[field.fieldCode] || { prefix: "PLAN", rkb: 500, td: 3200, azi: 120 };
+  const nextNo = String(state.plans.length + 1).padStart(2, "0");
+
+  document.getElementById("inpPlanName").value =
+    field.fieldCode === "VOLVE-15-9"
+      ? `${cfg.prefix}-PLAN-${nextNo}`
+      : `${cfg.prefix}-PLAN-2026-${nextNo}`;
+  document.getElementById("inpRkb").value = cfg.rkb;
+  document.getElementById("inpLon").value = field.centerLon.toFixed(4);
+  document.getElementById("inpLat").value = field.centerLat.toFixed(4);
+
+  const s = cfg.td;
+  document.getElementById("inpStations").value = [
+    `0, 0, 0`,
+    `${Math.round(s * 0.16)}, 1.0, ${cfg.azi}`,
+    `${Math.round(s * 0.34)}, 14.0, ${cfg.azi + 3}`,
+    `${Math.round(s * 0.56)}, 20.0, ${cfg.azi + 5}`,
+    `${Math.round(s * 0.78)}, 16.0, ${cfg.azi + 6}`,
+    `${s}, 12.0, ${cfg.azi + 6}`,
+  ].join("\n");
+}
+
 function renderRiskZonesTable(zones) {
   document.getElementById("cntZones").textContent = zones.length;
   const el = document.getElementById("riskZonesContainer");
@@ -537,7 +570,6 @@ function renderRiskZonesTable(zones) {
     return;
   }
 
-  const maxScore = Math.max(...zones.map((z) => z.riskScore), 100);
   el.innerHTML = `
     <table>
       <thead>
@@ -550,13 +582,13 @@ function renderRiskZonesTable(zones) {
           <th class="num">Toplam NPT</th>
           <th class="num">En Yakın</th>
           <th>Şiddet</th>
-          <th>Risk Skoru</th>
+          <th title="0–100 bileşik risk indeksi: 100 × (1 − e^(−(olay×15 + NPT×0.8 + yakınlık×25)/75))">Risk (0–100)</th>
         </tr>
       </thead>
       <tbody>
         ${zones
           .map((z) => {
-            const pct = Math.max(8, Math.min(100, Math.round((z.riskScore / maxScore) * 100)));
+            const pct = Math.max(4, Math.min(100, Math.round(z.riskScore)));
             const color = SEVERITY_COLORS[z.maxSeverity] || "#235a5c";
             return `
               <tr class="clickable" data-formation="${escapeHtml(z.formationName)}" data-event-type="${escapeHtml(z.eventType)}">
@@ -813,7 +845,10 @@ function bindUIEvents() {
 
   const modal = document.getElementById("planModal");
   const closeModal = () => modal.classList.add("hidden");
-  document.getElementById("btnOpenPlanModal").addEventListener("click", () => modal.classList.remove("hidden"));
+  document.getElementById("btnOpenPlanModal").addEventListener("click", () => {
+    populatePlanModalDefaults();
+    modal.classList.remove("hidden");
+  });
   document.getElementById("btnClosePlanModal").addEventListener("click", closeModal);
   document.getElementById("btnCancelPlanModal").addEventListener("click", closeModal);
   document.getElementById("btnCloseLiveAlert").addEventListener("click", () => {
