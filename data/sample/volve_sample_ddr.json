@@ -104,6 +104,21 @@
         {"md": 2550, "inc": 42.0, "azi": 122},
         {"md": 3250, "inc": 34.0, "azi": 124}
       ]
+    },
+    {
+      "plan_name": "VOLVE-15-9-F-PLAN-02-ALT",
+      "description": "Shetland/Draupne kayıp zonlarından uzaklaştırılmış kuzeydoğu alternatif yörüngesi",
+      "rkb_elevation_m": 54.9,
+      "raw_x": 435680.0,
+      "raw_y": 6479150.0,
+      "stations": [
+        {"md": 0, "inc": 0, "azi": 0},
+        {"md": 500, "inc": 1.0, "azi": 65},
+        {"md": 1100, "inc": 15.0, "azi": 62},
+        {"md": 1800, "inc": 28.0, "azi": 58},
+        {"md": 2500, "inc": 30.0, "azi": 55},
+        {"md": 3150, "inc": 24.0, "azi": 55}
+      ]
     }
   ]
 }

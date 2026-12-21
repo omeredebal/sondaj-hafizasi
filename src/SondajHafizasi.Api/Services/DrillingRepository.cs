@@ -116,7 +116,7 @@ public sealed class DrillingRepository
             FROM core.planned_wells pw
             JOIN core.fields f ON f.field_id = pw.field_id
             WHERE (@FieldId IS NULL OR pw.field_id = @FieldId)
-            ORDER BY pw.plan_id DESC;
+            ORDER BY pw.plan_name ASC;
             """;
         await using var conn = OpenConnection();
         return await conn.QueryAsync<PlannedWellDto>(sql, new { FieldId = fieldId });

@@ -340,7 +340,9 @@ def generate_dataset(output_path: Path) -> Dict:
                 }
             )
 
-        # Her saha için 1 adet hazır planlanan kuyu (tam ortadan, komşu olayları kesecek şekilde)
+        # Her saha için 2 karşılaştırılabilir plan:
+        #   Plan 01: Mevcut komşu kuyuların merkezinden geçen standart hedef yörüngesi (yüksek risk)
+        #   Plan 02-ALT: Riskli zondan uzaklaştırılmış alternatif yörünge (düşük risk karşılaştırması)
         plan_rkb = round((fld["rkb_range"][0] + fld["rkb_range"][1]) / 2.0, 1)
         max_target_tvdss = 2900.0 if fld.get("basin") == "THRACE" else 2700.0
         plan_td = round((plan_rkb + max_target_tvdss) * 1.05 / 50.0) * 50.0
@@ -348,12 +350,24 @@ def generate_dataset(output_path: Path) -> Dict:
             {
                 "field_code": fld["field_code"],
                 "plan_name": f"{fld['well_prefix']}-PLAN-2026-01",
-                "description": f"{fld['name']} için {target_label} hedefli planlanan yeni kuyu.",
+                "description": f"{fld['name']} için {target_label} hedefli birincil kuyu planı.",
                 "rkb_elevation_m": plan_rkb,
                 "raw_srid": fld["raw_srid"],
                 "raw_x": fld["base_raw_x"] + 120.0,
                 "raw_y": fld["base_raw_y"] - 80.0,
                 "stations": _build_deviated_stations(kickoff_md=600.0, max_inc=18.0, target_azi=135.0, td_md=plan_td),
+            }
+        )
+        planned_out.append(
+            {
+                "field_code": fld["field_code"],
+                "plan_name": f"{fld['well_prefix']}-PLAN-2026-02-ALT",
+                "description": f"Yüksek NPT zonlarından kaçınmak için kuzeydoğuya kaydırılmış alternatif {target_label} yörüngesi.",
+                "rkb_elevation_m": round(plan_rkb - 25.0, 1),
+                "raw_srid": fld["raw_srid"],
+                "raw_x": fld["base_raw_x"] + 1150.0,
+                "raw_y": fld["base_raw_y"] + 950.0,
+                "stations": _build_deviated_stations(kickoff_md=750.0, max_inc=14.0, target_azi=48.0, td_md=plan_td - 100.0),
             }
         )
 
