@@ -95,6 +95,10 @@ const map = L.map("map", {
   zoomControl: true,
   preferCanvas: true,
   renderer: canvasRenderer,
+  zoomSnap: 0.25,
+  zoomDelta: 0.5,
+  wheelPxPerZoomLevel: 140,
+  wheelDebounceTime: 25,
   zoomAnimation: true,
   markerZoomAnimation: true,
 }).setView([37.65, 41.0], 7);
