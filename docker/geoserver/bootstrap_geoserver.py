@@ -32,8 +32,8 @@ STYLES_DIR = Path(__file__).resolve().parent / "styles"
 
 def wait_for_geoserver(auth: HTTPBasicAuth, timeout_s: int = 120) -> HTTPBasicAuth:
     candidates = [auth]
-    if auth.password != "geoserver":
-        candidates.append(HTTPBasicAuth(auth.username, "geoserver"))
+    if GS_PASS != "geoserver":
+        candidates.append(HTTPBasicAuth(GS_USER, "geoserver"))
 
     deadline = time.time() + timeout_s
     while time.time() < deadline:
