@@ -1,7 +1,5 @@
 /* ============================================================================
- * Sondaj Hafızası — 3B CBS Arayüz Kontrolcüsü
- * Canlı modda .NET 8 API + GeoServer WMS'e bağlanır; API kapalıysa kullanıcıyı
- * bilgilendirerek yerleşik önizleme verisiyle arayüzü sergiler.
+ * Sondaj Hafızası — 3B CBS İş İstasyonu Arayüz Kontrolcüsü
  * ============================================================================ */
 
 const API_BASE = window.location.protocol === "file:" ? "http://localhost:5050/api" : "/api";
@@ -16,32 +14,37 @@ const EVENT_LABELS = {
   KICK: "Gaz Gelişi / Kick",
 };
 
-const SEVERITY_COLORS = {
-  CRITICAL: "#dc2626",
-  HIGH: "#ea580c",
-  MEDIUM: "#2563eb",
-  LOW: "#059669",
+const SEVERITY_LABELS = {
+  CRITICAL: "Kritik",
+  HIGH: "Yüksek",
+  MEDIUM: "Orta",
+  LOW: "Düşük",
 };
 
-// API kapalıyken yalnızca arayüz önizlemesi için gömülü sentetik veri
+const SEVERITY_COLORS = {
+  CRITICAL: "#b91c1c",
+  HIGH: "#c2410c",
+  MEDIUM: "#1d4ed8",
+  LOW: "#15803d",
+};
+
 const PREVIEW_DATA = {
   fields: [
     {
       fieldId: 1,
       fieldCode: "GABAR-SYN",
-      name: "Gabar Dağlık Kara Sahası (Sentetik TPIC Senaryosu)",
+      name: "Gabar Dağlık Kara Sahası (Sentetik)",
       regionCode: "SIRNAK",
       analysisSrid: 5258,
       centerLon: 42.32,
       centerLat: 37.45,
-      description: "Kaynak: ED50 UTM 38N (23038) → TUREF TM42 (5258). RKB 1.180–1.520 m.",
+      description: "ED50 UTM 38N (23038) → TUREF TM42 (5258). RKB 1.180–1.520 m.",
       isSynthetic: true,
     },
   ],
   wells: [
     { wellId: 1, wellName: "GBR-1 (Sentetik)", rigCode: "TP1500-KY1", rkbElevationM: 1245, rawSrid: 23038, analysisSrid: 5258, lon: 42.314, lat: 37.454, totalNptHours: 58.5 },
     { wellId: 2, wellName: "GBR-2 (Sentetik)", rigCode: "TP1500-SO1", rkbElevationM: 1410, rawSrid: 23038, analysisSrid: 5258, lon: 42.326, lat: 37.448, totalNptHours: 72.0 },
-    { wellId: 3, wellName: "GBR-3 (Sentetik)", rigCode: "TP1500-NS1", rkbElevationM: 1335, rawSrid: 23038, analysisSrid: 5258, lon: 42.318, lat: 37.443, totalNptHours: 41.5 },
   ],
   plans: [
     {
@@ -49,7 +52,7 @@ const PREVIEW_DATA = {
       fieldId: 1,
       fieldCode: "GABAR-SYN",
       planName: "GBR-PLAN-2026-01",
-      description: "Mardin Grubu hedefli planlanan kara sondajı (Önizleme Modu).",
+      description: "Mardin Grubu hedefli planlanan kuyu (Önizleme Modu).",
       rkbElevationM: 1350,
       analysisSrid: 5258,
       trajectoryGeoJson: JSON.stringify({
@@ -59,16 +62,14 @@ const PREVIEW_DATA = {
     },
   ],
   riskReport: {
-    summary: { riskZoneCount: 3, totalMatchedEvents: 5, totalHistoricalNptHours: 118.5, highestRiskScore: 94.2, topFormation: "Mardin Grubu" },
+    summary: { riskZoneCount: 2, totalMatchedEvents: 4, totalHistoricalNptHours: 99.5, highestRiskScore: 94.2, topFormation: "Mardin Grubu" },
     zones: [
-      { tvdssBinStartM: 1800, tvdssBinEndM: 2000, formationName: "Mardin Grubu", eventType: "LOST_CIRCULATION", offsetWellCount: 3, eventCount: 3, totalNptHours: 68.5, avgNptHours: 22.8, minHorizontalDistM: 410.5, maxSeverity: "CRITICAL", riskScore: 94.2 },
+      { tvdssBinStartM: 1800, tvdssBinEndM: 2000, formationName: "Mardin Grubu", eventType: "LOST_CIRCULATION", offsetWellCount: 2, eventCount: 3, totalNptHours: 68.5, avgNptHours: 22.8, minHorizontalDistM: 410.5, maxSeverity: "CRITICAL", riskScore: 94.2 },
       { tvdssBinStartM: 1400, tvdssBinEndM: 1600, formationName: "Karaboğaz", eventType: "KICK", offsetWellCount: 1, eventCount: 1, totalNptHours: 31.0, avgNptHours: 31.0, minHorizontalDistM: 520.0, maxSeverity: "CRITICAL", riskScore: 56.1 },
-      { tvdssBinStartM: 1000, tvdssBinEndM: 1200, formationName: "Garzan", eventType: "WELLBORE_COLLAPSE", offsetWellCount: 1, eventCount: 1, totalNptHours: 19.0, avgNptHours: 19.0, minHorizontalDistM: 615.2, maxSeverity: "HIGH", riskScore: 44.9 },
     ],
   },
   riskEvents: [
-    { eventId: 101, wellName: "GBR-1 (Sentetik)", reportDate: "2024-06-12", mdStartM: 3210, tvdssM: 1915, horizontalDistM: 410.5, verticalDiffM: 18.2, iadcCode: "LC", eventType: "LOST_CIRCULATION", severity: "CRITICAL", nptHours: 32.5, formationName: "Mardin Grubu", rawDdrText: "Mardin Grubu karstik dolomitik kireçtaşında ağır çamur kaçağı ve tam kayıp sirkülasyon oluştu. Çift kademeli LCM pompalandı.", lon: 42.316, lat: 37.452 },
-    { eventId: 102, wellName: "GBR-2 (Sentetik)", reportDate: "2025-02-19", mdStartM: 3385, tvdssM: 1922, horizontalDistM: 520.0, verticalDiffM: 24.0, iadcCode: "GK", eventType: "KICK", severity: "CRITICAL", nptHours: 31.0, formationName: "Karaboğaz", rawDdrText: "Karaboğaz yüksek basınç zonunda gaz gelişi tespit edildi. BOP kapatıldı ve kuyu kontrolü uygulandı.", lon: 42.325, lat: 37.447 },
+    { eventId: 101, wellName: "GBR-1 (Sentetik)", reportDate: "2024-06-12", mdStartM: 3210, tvdssM: 1915, horizontalDistM: 410.5, verticalDiffM: 18.2, iadcCode: "LC", eventType: "LOST_CIRCULATION", severity: "CRITICAL", nptHours: 32.5, formationName: "Mardin Grubu", rawDdrText: "Mardin Grubu karstik dolomitik kireçtaşında ağır çamur kaçağı ve tam kayıp sirkülasyon oluştu.", lon: 42.316, lat: 37.452 },
   ],
 };
 
@@ -78,25 +79,55 @@ const state = {
   plans: [],
   selectedField: null,
   selectedPlan: null,
+  planCoords: [],
   eventMarkers: new Map(),
+  debounceTimer: null,
+  activeBasemap: "topo",
 };
 
-// Leaflet Harita Kurulumu
+// ============================================================================
+// Harita ve API Key Gerektirmeyen Altlık Katmanları
+// ============================================================================
 const map = L.map("map", { zoomControl: true }).setView([37.65, 41.0], 7);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-  attribution: "&copy; OpenStreetMap &copy; CARTO",
-  maxZoom: 18,
-}).addTo(map);
+L.control.scale({ metric: true, imperial: false, position: "bottomright" }).addTo(map);
 
+const basemaps = {
+  topo: L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "Esri World Topo", maxZoom: 18 }
+  ),
+  satellite: L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "Esri World Imagery", maxZoom: 18 }
+  ),
+  osm: L.tileLayer(
+    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    { attribution: "&copy; OpenStreetMap", maxZoom: 19 }
+  ),
+};
+
+basemaps.topo.addTo(map);
+
+const layerCorridor = L.layerGroup().addTo(map);
 const layerWells = L.layerGroup().addTo(map);
 const layerPlan = L.layerGroup().addTo(map);
 const layerRiskEvents = L.layerGroup().addTo(map);
+
 const layerWmsHeatmap = L.tileLayer.wms(GEOSERVER_WMS, {
   layers: "sondaj:drilling_events",
   styles: "sondaj:npt_heatmap",
   format: "image/png",
   transparent: true,
   opacity: 0.72,
+});
+
+// Canlı fare koordinat göstergesi
+map.on("mousemove", (e) => {
+  const lat = e.latlng.lat.toFixed(4);
+  const lon = e.latlng.lng.toFixed(4);
+  const ns = e.latlng.lat >= 0 ? "K" : "G";
+  const ew = e.latlng.lng >= 0 ? "D" : "B";
+  document.getElementById("mapCoords").textContent = `${Math.abs(lat)}° ${ns} · ${Math.abs(lon)}° ${ew}`;
 });
 
 // Yardımcılar
@@ -117,24 +148,31 @@ function formatEventType(code) {
   return EVENT_LABELS[code] || code;
 }
 
+function formatSeverity(code) {
+  return SEVERITY_LABELS[code] || code;
+}
+
+// ============================================================================
 // Başlatma
+// ============================================================================
 async function init() {
   bindUIEvents();
+
+  const indicator = document.getElementById("statusBadge");
+  const statusText = document.getElementById("statusText");
 
   try {
     const health = await apiGet("/health");
     state.liveMode = true;
-    const badge = document.getElementById("statusBadge");
-    badge.className = "status-pill status-online";
-    badge.textContent = `Canlı · ${health.wellCount} kuyu · ${health.eventCount} olay`;
+    indicator.className = "status-indicator online";
+    statusText.textContent = `PostGIS · ${health.wellCount} kuyu · ${health.eventCount} olay`;
 
     state.fields = await apiGet("/fields");
     await loadAuditPanels();
-  } catch (err) {
+  } catch (_) {
     state.liveMode = false;
-    const badge = document.getElementById("statusBadge");
-    badge.className = "status-pill status-preview";
-    badge.textContent = "Önizleme Modu (API kapalı — make up && make etl)";
+    indicator.className = "status-indicator preview";
+    statusText.textContent = "Önizleme Modu";
     state.fields = PREVIEW_DATA.fields;
     renderAuditFallback();
   }
@@ -162,10 +200,9 @@ async function onFieldChanged(fieldId) {
   document.getElementById("fieldDesc").textContent = field.description || "";
 
   const tag = document.getElementById("fieldDataBadge");
-  tag.textContent = field.isSynthetic ? "SENTETİK TEST" : "AÇIK VERİ";
-  tag.className = `tag ${field.isSynthetic ? "tag-synthetic" : "tag-real"}`;
+  tag.textContent = field.isSynthetic ? "Sentetik" : "Açık Veri";
+  tag.className = `meta-tag ${field.isSynthetic ? "synthetic" : "real"}`;
 
-  // Modal için varsayılan koordinatları güncelle
   document.getElementById("inpLon").value = field.centerLon.toFixed(4);
   document.getElementById("inpLat").value = field.centerLat.toFixed(4);
 
@@ -185,9 +222,11 @@ async function onFieldChanged(fieldId) {
     await onPlanChanged(state.plans[0].planId);
   } else {
     layerPlan.clearLayers();
+    layerCorridor.clearLayers();
     layerRiskEvents.clearLayers();
+    document.getElementById("lblPlanRkb").textContent = "—";
     document.getElementById("riskZonesContainer").innerHTML =
-      `<p class="empty-state">Bu sahada planlanan kuyu yok. Sağ üstten yeni plan ekleyebilirsiniz.</p>`;
+      `<p class="empty">Bu sahada planlanan kuyu bulunmuyor. Sağ üstten yeni plan ekleyebilirsiniz.</p>`;
   }
 }
 
@@ -204,26 +243,53 @@ function renderWellsOnMap(wells) {
     if (w.trajectoryGeoJson) {
       try {
         L.geoJSON(JSON.parse(w.trajectoryGeoJson), {
-          style: { color: "#0284c7", weight: 2.5, opacity: 0.7 },
+          style: { color: "#1e3a5f", weight: 2, opacity: 0.72 },
         }).addTo(layerWells);
       } catch (_) {}
     }
 
     L.circleMarker([w.lat, w.lon], {
-      radius: 6,
+      radius: 5,
       fillColor: "#0f172a",
-      color: "#38bdf8",
-      weight: 2,
+      color: "#ffffff",
+      weight: 1.8,
       fillOpacity: 1,
     })
+      .bindTooltip(w.wellName, { direction: "top", offset: [0, -6] })
       .bindPopup(`
         <strong>${escapeHtml(w.wellName)}</strong><br/>
-        <span class="muted">Kule:</span> ${escapeHtml(w.rigCode || "-")}<br/>
-        <span class="muted">RKB Kotu:</span> ${w.rkbElevationM} m MSL<br/>
-        <span class="muted">CRS:</span> EPSG:${w.rawSrid} → EPSG:${w.analysisSrid}<br/>
-        <span class="muted">Toplam NPT:</span> <strong>${w.totalNptHours} saat</strong>
+        <span style="color:#71717a">Kule:</span> ${escapeHtml(w.rigCode || "-")}<br/>
+        <span style="color:#71717a">RKB Kotu:</span> <span class="mono">${w.rkbElevationM} m MSL</span><br/>
+        <span style="color:#71717a">CRS:</span> <span class="mono">EPSG:${w.rawSrid} → ${w.analysisSrid}</span><br/>
+        <span style="color:#71717a">Toplam NPT:</span> <strong class="mono">${w.totalNptHours} saat</strong>
       `)
       .addTo(layerWells);
+  });
+}
+
+function renderSearchCorridor(hRadiusM) {
+  layerCorridor.clearLayers();
+  if (!state.planCoords.length) return;
+
+  // Planlanan kuyu yörüngesinin başlangıç, orta ve bitiş noktaları etrafında yanal yarıçap göstergesi
+  const midIdx = Math.floor(state.planCoords.length / 2);
+  const anchorPts = [
+    state.planCoords[0],
+    state.planCoords[midIdx],
+    state.planCoords[state.planCoords.length - 1],
+  ];
+
+  anchorPts.forEach(([lon, lat]) => {
+    L.circle([lat, lon], {
+      radius: hRadiusM,
+      color: "#1e3a5f",
+      weight: 1,
+      opacity: 0.28,
+      fillColor: "#1e3a5f",
+      fillOpacity: 0.045,
+      dashArray: "4, 4",
+      interactive: false,
+    }).addTo(layerCorridor);
   });
 }
 
@@ -231,17 +297,25 @@ async function onPlanChanged(planId) {
   const plan = state.plans.find((p) => p.planId === Number(planId));
   if (!plan) return;
   state.selectedPlan = plan;
+
+  document.getElementById("lblPlanRkb").textContent = `${plan.rkbElevationM} m MSL`;
   document.getElementById("planDesc").textContent = plan.description || "";
 
   layerPlan.clearLayers();
+  state.planCoords = [];
+
   if (plan.trajectoryGeoJson) {
-    const gj = L.geoJSON(JSON.parse(plan.trajectoryGeoJson), {
-      style: { color: "#d97706", weight: 4, dashArray: "8, 6" },
+    const parsed = JSON.parse(plan.trajectoryGeoJson);
+    state.planCoords = parsed.coordinates || [];
+
+    const gj = L.geoJSON(parsed, {
+      style: { color: "#b45309", weight: 3.5, dashArray: "7, 5" },
     })
-      .bindPopup(`<strong>Plan: ${escapeHtml(plan.planName)}</strong><br/>RKB: ${plan.rkbElevationM} m`)
+      .bindPopup(`<strong>Plan: ${escapeHtml(plan.planName)}</strong><br/>RKB: ${plan.rkbElevationM} m MSL`)
       .addTo(layerPlan);
+
     const bounds = gj.getBounds();
-    if (bounds.isValid()) map.fitBounds(bounds.pad(0.6));
+    if (bounds.isValid()) map.fitBounds(bounds.pad(0.85));
   }
 
   await runRiskAnalysis();
@@ -251,42 +325,53 @@ async function runRiskAnalysis() {
   if (!state.selectedPlan) return;
   const hRadius = Number(document.getElementById("hRadiusRange").value);
   const vWindow = Number(document.getElementById("vWindowRange").value);
+  const syncHint = document.getElementById("syncHint");
+  syncHint.textContent = "Hesaplanıyor...";
+
+  renderSearchCorridor(hRadius);
 
   let report;
   let eventsList;
 
-  if (state.liveMode) {
-    const [repRes, gjRes] = await Promise.all([
-      apiGet(`/plans/${state.selectedPlan.planId}/risk-report?hRadius=${hRadius}&vWindow=${vWindow}`),
-      apiGet(`/plans/${state.selectedPlan.planId}/risk-events.geojson?hRadius=${hRadius}&vWindow=${vWindow}`),
-    ]);
-    report = repRes;
-    eventsList = (gjRes.features || []).map((f) => ({
-      ...f.properties,
-      lon: f.geometry.coordinates[0],
-      lat: f.geometry.coordinates[1],
-    }));
-  } else {
-    report = PREVIEW_DATA.riskReport;
-    eventsList = PREVIEW_DATA.riskEvents;
-  }
+  try {
+    if (state.liveMode) {
+      const [repRes, gjRes] = await Promise.all([
+        apiGet(`/plans/${state.selectedPlan.planId}/risk-report?hRadius=${hRadius}&vWindow=${vWindow}`),
+        apiGet(`/plans/${state.selectedPlan.planId}/risk-events.geojson?hRadius=${hRadius}&vWindow=${vWindow}`),
+      ]);
+      report = repRes;
+      eventsList = (gjRes.features || []).map((f) => ({
+        ...f.properties,
+        lon: f.geometry.coordinates[0],
+        lat: f.geometry.coordinates[1],
+      }));
+    } else {
+      report = PREVIEW_DATA.riskReport;
+      eventsList = PREVIEW_DATA.riskEvents;
+    }
 
-  renderKpis(report.summary);
-  renderRiskZonesTable(report.zones || []);
-  renderRiskEvents(eventsList);
+    renderKpis(report.summary);
+    renderRiskZonesTable(report.zones || []);
+    renderRiskEvents(eventsList);
+    syncHint.textContent = "Güncel";
+  } catch (err) {
+    syncHint.textContent = "Hata";
+    console.error(err);
+  }
 }
 
 function renderKpis(summary) {
   document.getElementById("kpiEvents").textContent = summary.totalMatchedEvents ?? 0;
-  document.getElementById("kpiNpt").textContent = `${summary.totalHistoricalNptHours ?? 0} sa`;
+  document.getElementById("kpiNpt").textContent = `${summary.totalHistoricalNptHours ?? 0} saat`;
   document.getElementById("kpiFormation").textContent = summary.topFormation || "—";
   document.getElementById("kpiScore").textContent = summary.highestRiskScore ?? 0;
 }
 
 function renderRiskZonesTable(zones) {
+  document.getElementById("cntZones").textContent = zones.length;
   const el = document.getElementById("riskZonesContainer");
   if (!zones.length) {
-    el.innerHTML = `<p class="empty-state">Seçilen yanal/düşey pencerede geçmiş NPT risk olayı eşleşmedi.</p>`;
+    el.innerHTML = `<p class="empty">Seçili yanal (${document.getElementById("hRadiusVal").textContent} m) ve düşey (±${document.getElementById("vWindowVal").textContent} m) pencerede geçmiş risk olayı eşleşmedi.</p>`;
     return;
   }
 
@@ -295,13 +380,13 @@ function renderRiskZonesTable(zones) {
     <table>
       <thead>
         <tr>
-          <th>TVDSS Derinlik Aralığı</th>
+          <th>TVDSS Derinlik</th>
           <th>Formasyon</th>
           <th>Risk Türü</th>
           <th>Komşu Kuyu</th>
           <th>Olay</th>
           <th>Toplam NPT</th>
-          <th>En Yakın Mesafe</th>
+          <th>En Yakın</th>
           <th>Şiddet</th>
           <th>Risk Skoru</th>
         </tr>
@@ -309,23 +394,25 @@ function renderRiskZonesTable(zones) {
       <tbody>
         ${zones
           .map((z) => {
-            const pct = Math.min(100, Math.round((z.riskScore / maxScore) * 100));
-            const color = SEVERITY_COLORS[z.maxSeverity] || "#2563eb";
+            const pct = Math.max(6, Math.min(100, Math.round((z.riskScore / maxScore) * 100)));
+            const color = SEVERITY_COLORS[z.maxSeverity] || "#1d4ed8";
             return `
               <tr>
                 <td class="mono">${z.tvdssBinStartM} – ${z.tvdssBinEndM} m</td>
-                <td><strong>${escapeHtml(z.formationName)}</strong></td>
+                <td class="td-strong">${escapeHtml(z.formationName)}</td>
                 <td>${escapeHtml(formatEventType(z.eventType))}</td>
                 <td class="mono">${z.offsetWellCount}</td>
                 <td class="mono">${z.eventCount}</td>
-                <td class="mono"><strong>${z.totalNptHours} sa</strong></td>
+                <td class="mono td-strong">${z.totalNptHours} sa</td>
                 <td class="mono">${z.minHorizontalDistM} m</td>
-                <td><span class="sev-badge sev-${z.maxSeverity}">${z.maxSeverity}</span></td>
-                <td class="mono">
-                  <span class="score-bar-track">
-                    <span class="score-bar-fill" style="width:${pct}%;background:${color}"></span>
-                  </span>
-                  <strong>${z.riskScore}</strong>
+                <td><span class="sev sev-${z.maxSeverity}">${formatSeverity(z.maxSeverity)}</span></td>
+                <td>
+                  <div class="score-cell">
+                    <span class="score-track">
+                      <span class="score-fill" style="width:${pct}%;background:${color}"></span>
+                    </span>
+                    <span class="mono td-strong">${z.riskScore}</span>
+                  </div>
                 </td>
               </tr>`;
           })
@@ -335,29 +422,32 @@ function renderRiskZonesTable(zones) {
 }
 
 function renderRiskEvents(events) {
+  document.getElementById("cntEvents").textContent = events.length;
   layerRiskEvents.clearLayers();
   state.eventMarkers.clear();
 
   events.forEach((ev) => {
-    const color = SEVERITY_COLORS[ev.severity] || "#2563eb";
+    const color = SEVERITY_COLORS[ev.severity] || "#1d4ed8";
     const marker = L.circleMarker([ev.lat, ev.lon], {
-      radius: ev.severity === "CRITICAL" ? 8 : 6.5,
+      radius: ev.severity === "CRITICAL" ? 7.5 : 6,
       fillColor: color,
       color: "#ffffff",
       weight: 1.8,
-      fillOpacity: 0.92,
+      fillOpacity: 0.94,
     }).bindPopup(`
-      <div style="max-width:280px">
-        <span class="sev-badge sev-${ev.severity}">${ev.severity}</span>
-        <strong> ${escapeHtml(formatEventType(ev.eventType))}</strong><br/>
-        <small class="muted">${escapeHtml(ev.wellName)} · ${escapeHtml(ev.formationName)} · ${escapeHtml(ev.reportDate)}</small>
-        <hr style="margin:6px 0;border:none;border-top:1px solid #e2e8f0"/>
-        <div class="mono" style="font-size:11.5px">
-          MD: ${ev.mdStartM} m · TVDSS: ${ev.tvdssM} m<br/>
-          Yanal Mesafe: <strong>${ev.horizontalDistM} m</strong> · ΔZ: ${ev.verticalDiffM} m<br/>
-          NPT: <strong>${ev.nptHours} saat</strong> (IADC: ${escapeHtml(ev.iadcCode || "-")})
+      <div style="max-width:290px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+          <strong>${escapeHtml(formatEventType(ev.eventType))}</strong>
+          <span class="sev sev-${ev.severity}">${formatSeverity(ev.severity)}</span>
         </div>
-        <p style="margin-top:6px;font-size:12px;color:#334155">"${escapeHtml(ev.rawDdrText)}"</p>
+        <div style="color:#71717a;font-size:11.5px;margin-bottom:7px">
+          ${escapeHtml(ev.wellName)} · ${escapeHtml(ev.formationName)} · ${escapeHtml(ev.reportDate)}
+        </div>
+        <div class="mono" style="font-size:11px;padding:6px 8px;background:#f4f4f5;border-radius:5px;margin-bottom:7px">
+          MD ${ev.mdStartM} m · TVDSS ${ev.tvdssM} m<br/>
+          Yanal ${ev.horizontalDistM} m · ΔZ ±${ev.verticalDiffM} m · NPT ${ev.nptHours} sa
+        </div>
+        <div style="font-size:12px;color:#3f3f46">"${escapeHtml(ev.rawDdrText)}"</div>
       </div>
     `);
     marker.addTo(layerRiskEvents);
@@ -366,7 +456,7 @@ function renderRiskEvents(events) {
 
   const container = document.getElementById("eventsTableContainer");
   if (!events.length) {
-    container.innerHTML = `<p class="empty-state">Eşleşen komşu DDR olayı yok.</p>`;
+    container.innerHTML = `<p class="empty">Eşleşen komşu DDR olayı bulunmuyor.</p>`;
     return;
   }
 
@@ -380,7 +470,7 @@ function renderRiskEvents(events) {
           <th>MD / TVDSS</th>
           <th>Yanal / ΔZ</th>
           <th>NPT</th>
-          <th>Ham DDR Metni (Kanıt)</th>
+          <th>Ham DDR Kanıtı</th>
         </tr>
       </thead>
       <tbody>
@@ -388,13 +478,13 @@ function renderRiskEvents(events) {
           .map(
             (e) => `
           <tr class="clickable" data-event-id="${e.eventId}">
-            <td><strong>${escapeHtml(e.wellName)}</strong><br/><span class="muted mono">${escapeHtml(e.reportDate)}</span></td>
+            <td><span class="td-strong">${escapeHtml(e.wellName)}</span><br/><span class="mono" style="font-size:11px;color:#71717a">${escapeHtml(e.reportDate)}</span></td>
             <td>${escapeHtml(e.formationName)}</td>
-            <td><span class="sev-badge sev-${e.severity}">${escapeHtml(formatEventType(e.eventType))}</span></td>
-            <td class="mono">${e.mdStartM} m<br/><span class="muted">${e.tvdssM} m</span></td>
-            <td class="mono">${e.horizontalDistM} m<br/><span class="muted">±${e.verticalDiffM} m</span></td>
-            <td class="mono"><strong>${e.nptHours} sa</strong></td>
-            <td class="ddr-snippet">${escapeHtml(e.rawDdrText)}</td>
+            <td><span class="sev sev-${e.severity}">${escapeHtml(formatEventType(e.eventType))}</span></td>
+            <td class="mono">${e.mdStartM} m<br/><span style="color:#71717a">${e.tvdssM} m</span></td>
+            <td class="mono">${e.horizontalDistM} m<br/><span style="color:#71717a">±${e.verticalDiffM} m</span></td>
+            <td class="mono td-strong">${e.nptHours} sa</td>
+            <td class="ddr-text">${escapeHtml(e.rawDdrText)}</td>
           </tr>`
           )
           .join("")}
@@ -406,7 +496,7 @@ function renderRiskEvents(events) {
       const id = Number(tr.dataset.eventId);
       const marker = state.eventMarkers.get(id);
       if (marker) {
-        map.setView(marker.getLatLng(), 14);
+        map.flyTo(marker.getLatLng(), 14, { duration: 0.45 });
         marker.openPopup();
       }
     });
@@ -422,7 +512,7 @@ async function loadAuditPanels() {
   const crsEl = document.getElementById("crsAuditContainer");
   crsEl.innerHTML = crsRows.length
     ? `<table>
-        <thead><tr><th>Kaynak → Hedef</th><th>Kontrol</th><th>ΔE (m)</th><th>ΔN (m)</th><th>Radyal Fark</th></tr></thead>
+        <thead><tr><th>Dönüşüm</th><th>Kontrol Kuyusu</th><th>ΔE (m)</th><th>ΔN (m)</th><th>Radyal Fark</th></tr></thead>
         <tbody>${crsRows
           .map(
             (r) => `<tr>
@@ -430,28 +520,28 @@ async function loadAuditPanels() {
               <td>${escapeHtml(r.controlPoint)}</td>
               <td class="mono">${r.deltaEastingM}</td>
               <td class="mono">${r.deltaNorthingM}</td>
-              <td class="mono"><strong>${r.radialDiffM} m</strong></td>
+              <td class="mono td-strong">${r.radialDiffM} m</td>
             </tr>`
           )
           .join("")}</tbody>
       </table>`
-    : `<p class="empty-state">CRS doğrulama kaydı henüz yok (<code class="mono">make etl</code> çalıştırın).</p>`;
+    : `<p class="empty">Henüz CRS doğrulama kaydı yok.</p>`;
 
   const fedEl = document.getElementById("federationContainer");
   if (!fedRes.federationEnabled) {
-    fedEl.innerHTML = `<p class="empty-state">Federasyon profili kapalı. Etkinleştirmek için: <code class="mono">make up-federation && make federation-init</code></p>`;
+    fedEl.innerHTML = `<p class="empty">Federasyon profili pasif. Etkinleştirmek için: <code class="mono">make up-federation &amp;&amp; make federation-init</code></p>`;
   } else {
     fedEl.innerHTML = `<table>
-      <thead><tr><th>Kuyu</th><th>Formasyon</th><th>NPT (sa)</th><th>Günlük Ücret</th><th>Tahmini Maliyet</th></tr></thead>
+      <thead><tr><th>Kuyu</th><th>Formasyon</th><th>NPT</th><th>Günlük Ücret</th><th>Tahmini Maliyet</th></tr></thead>
       <tbody>${fedRes.rows
         .slice(0, 10)
         .map(
           (r) => `<tr>
             <td>${escapeHtml(r.wellName)}</td>
             <td>${escapeHtml(r.formationName || "-")}</td>
-            <td class="mono">${r.totalNptHours}</td>
+            <td class="mono">${r.totalNptHours} sa</td>
             <td class="mono">$${Number(r.dayRateUsd || 0).toLocaleString("en-US")}</td>
-            <td class="mono"><strong>$${Number(r.estimatedNptCostUsd || 0).toLocaleString("en-US")}</strong></td>
+            <td class="mono td-strong">$${Number(r.estimatedNptCostUsd || 0).toLocaleString("en-US")}</td>
           </tr>`
         )
         .join("")}</tbody>
@@ -461,9 +551,29 @@ async function loadAuditPanels() {
 
 function renderAuditFallback() {
   document.getElementById("crsAuditContainer").innerHTML =
-    `<p class="empty-state">Canlı PostGIS bağlantısı kurulduğunda ED50 → TUREF dönüşüm sapma ölçümleri burada listelenir.</p>`;
+    `<p class="empty">Canlı PostGIS bağlantısı aktifken ED50 → TUREF sapma kayıtları burada listelenir.</p>`;
   document.getElementById("federationContainer").innerHTML =
-    `<p class="empty-state">MSSQL (tds_fdw) ve Oracle WELL_MASTER birleşik maliyet raporu canlı modda görüntülenir.</p>`;
+    `<p class="empty">MSSQL (tds_fdw) ve Oracle WELL_MASTER maliyet görünümü canlı modda listelenir.</p>`;
+}
+
+function switchBasemap(key) {
+  if (!basemaps[key] || state.activeBasemap === key) return;
+  map.removeLayer(basemaps[state.activeBasemap]);
+  basemaps[key].addTo(map);
+  basemaps[key].bringToBack();
+  state.activeBasemap = key;
+
+  const pane = document.querySelector(".map-pane");
+  pane.classList.toggle("basemap-osm", key === "osm");
+
+  document.querySelectorAll(".seg-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.basemap === key);
+  });
+}
+
+function scheduleRiskRefresh() {
+  clearTimeout(state.debounceTimer);
+  state.debounceTimer = setTimeout(runRiskAnalysis, 200);
 }
 
 function bindUIEvents() {
@@ -472,9 +582,15 @@ function bindUIEvents() {
 
   const hRange = document.getElementById("hRadiusRange");
   const vRange = document.getElementById("vWindowRange");
-  hRange.addEventListener("input", () => (document.getElementById("hRadiusVal").textContent = hRange.value));
-  vRange.addEventListener("input", () => (document.getElementById("vWindowVal").textContent = vRange.value));
-  document.getElementById("btnRunAnalysis").addEventListener("click", runRiskAnalysis);
+  hRange.addEventListener("input", () => {
+    document.getElementById("hRadiusVal").textContent = hRange.value;
+    renderSearchCorridor(Number(hRange.value));
+    scheduleRiskRefresh();
+  });
+  vRange.addEventListener("input", () => {
+    document.getElementById("vWindowVal").textContent = vRange.value;
+    scheduleRiskRefresh();
+  });
 
   document.getElementById("chkWells").addEventListener("change", (e) => {
     e.target.checked ? layerWells.addTo(map) : map.removeLayer(layerWells);
@@ -482,15 +598,21 @@ function bindUIEvents() {
   document.getElementById("chkRiskEvents").addEventListener("change", (e) => {
     e.target.checked ? layerRiskEvents.addTo(map) : map.removeLayer(layerRiskEvents);
   });
+  document.getElementById("chkCorridor").addEventListener("change", (e) => {
+    e.target.checked ? layerCorridor.addTo(map) : map.removeLayer(layerCorridor);
+  });
   document.getElementById("chkWmsHeatmap").addEventListener("change", (e) => {
     e.target.checked ? layerWmsHeatmap.addTo(map) : map.removeLayer(layerWmsHeatmap);
   });
 
-  // Sekme geçişleri
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
+  document.querySelectorAll(".seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchBasemap(btn.dataset.basemap));
+  });
+
+  document.querySelectorAll(".tab").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-body").forEach((p) => p.classList.remove("active"));
       btn.classList.add("active");
       document.getElementById(btn.dataset.tab).classList.add("active");
     });
@@ -498,14 +620,16 @@ function bindUIEvents() {
 
   // Yeni Plan Modalı
   const modal = document.getElementById("planModal");
+  const closeModal = () => modal.classList.add("hidden");
   document.getElementById("btnOpenPlanModal").addEventListener("click", () => modal.classList.remove("hidden"));
-  document.getElementById("btnClosePlanModal").addEventListener("click", () => modal.classList.add("hidden"));
+  document.getElementById("btnClosePlanModal").addEventListener("click", closeModal);
+  document.getElementById("btnCancelPlanModal").addEventListener("click", closeModal);
 
   document.getElementById("planForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const msg = document.getElementById("planFormMsg");
     if (!state.liveMode) {
-      msg.textContent = "Yeni plan kaydetmek için Docker ile API'yi başlatın (make up).";
+      msg.textContent = "Yeni plan kaydetmek için Docker servislerini başlatın.";
       return;
     }
 
@@ -522,7 +646,7 @@ function bindUIEvents() {
       const body = {
         fieldId: state.selectedField.fieldId,
         planName: document.getElementById("inpPlanName").value.trim(),
-        description: "Web arayüzünden Minimum Curvature ile oluşturulan 3B kuyu planı",
+        description: "Minimum Curvature ile oluşturulan 3B kuyu planı",
         rkbElevationM: parseFloat(document.getElementById("inpRkb").value),
         surfaceLon: parseFloat(document.getElementById("inpLon").value),
         surfaceLat: parseFloat(document.getElementById("inpLat").value),
@@ -536,7 +660,7 @@ function bindUIEvents() {
       });
       if (!res.ok) throw new Error(await res.text());
       const created = await res.json();
-      modal.classList.add("hidden");
+      closeModal();
       msg.textContent = "";
       await onFieldChanged(state.selectedField.fieldId);
       document.getElementById("planSelect").value = created.planId;

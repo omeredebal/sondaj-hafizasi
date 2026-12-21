@@ -3,182 +3,213 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sondaj Hafızası — 3B CBS Sondaj Risk Analizi</title>
+  <title>Sondaj Hafızası · 3B CBS Risk Analizi</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Üst Başlık Barı -->
+  <!-- Üst Tek Satır Araç Çubuğu -->
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">3B</div>
-      <div>
-        <h1>Sondaj Hafızası</h1>
-        <p class="subtitle">PostGIS LINESTRING ZM · Kurum İçi 3B Offset Risk Karar Destek Sistemi</p>
+    <div class="topbar-left">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M5 4h14M12 4v6c0 4.5 2.5 7 6.5 9.5" stroke-linecap="round"/>
+          <path d="M3 12h6M3 16.5h9.5M3 20.5h12" stroke-linecap="round" opacity="0.45"/>
+          <circle cx="12" cy="4" r="2" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">Sondaj Hafızası</span>
+      </div>
+
+      <span class="divider" aria-hidden="true"></span>
+
+      <div class="header-control">
+        <label for="fieldSelect">Saha</label>
+        <select id="fieldSelect" class="header-select"></select>
+      </div>
+
+      <div class="header-control">
+        <label for="planSelect">Plan</label>
+        <select id="planSelect" class="header-select"></select>
       </div>
     </div>
 
-    <div class="topbar-actions">
-      <span id="statusBadge" class="status-pill status-loading">Bağlanıyor...</span>
-      <button id="btnOpenPlanModal" class="btn btn-primary" type="button">+ Yeni Kuyu Planı</button>
+    <div class="topbar-right">
+      <div id="statusBadge" class="status-indicator">
+        <span class="status-dot"></span>
+        <span id="statusText">Bağlanıyor</span>
+      </div>
+      <button id="btnOpenPlanModal" class="btn-primary" type="button">Yeni Plan</button>
     </div>
   </header>
 
   <!-- Ana Çalışma Alanı -->
-  <main class="workspace">
-    <!-- Sol Mühendislik Kontrol Paneli -->
-    <aside class="sidebar">
-      <section class="panel-section">
-        <div class="section-header">
-          <h2>1. Saha &amp; CRS Seçimi</h2>
-          <span id="fieldDataBadge" class="tag tag-neutral">—</span>
+  <main class="shell">
+    <!-- Sol Dar Kontrol Kenar Çubuğu -->
+    <aside class="inspector">
+      <section class="group">
+        <div class="group-head">
+          <h2>Saha &amp; Referans</h2>
+          <span id="fieldDataBadge" class="meta-tag">—</span>
         </div>
-        <label class="field-label" for="fieldSelect">Operasyon Sahası</label>
-        <select id="fieldSelect" class="select-input"></select>
-        <div class="crs-box" id="fieldCrsInfo">
-          <div><span class="muted">Analiz SRID:</span> <strong class="mono" id="lblSrid">—</strong></div>
-          <div><span class="muted">Bölge (RLS):</span> <strong class="mono" id="lblRegion">—</strong></div>
-        </div>
-        <p class="field-desc" id="fieldDesc"></p>
+        <dl class="kv-list">
+          <div>
+            <dt>Analiz CRS</dt>
+            <dd class="mono" id="lblSrid">—</dd>
+          </div>
+          <div>
+            <dt>Bölge (RLS)</dt>
+            <dd class="mono" id="lblRegion">—</dd>
+          </div>
+          <div>
+            <dt>Plan Kotu</dt>
+            <dd class="mono" id="lblPlanRkb">—</dd>
+          </div>
+        </dl>
+        <p class="caption" id="fieldDesc"></p>
       </section>
 
-      <section class="panel-section">
-        <div class="section-header">
-          <h2>2. Planlanan Kuyu</h2>
-        </div>
-        <label class="field-label" for="planSelect">Aktif Kuyu Planı</label>
-        <select id="planSelect" class="select-input"></select>
-        <p class="field-desc" id="planDesc"></p>
-      </section>
-
-      <section class="panel-section">
-        <div class="section-header">
-          <h2>3. Anizotropik 3B Pencere</h2>
+      <section class="group">
+        <div class="group-head">
+          <h2>3B Arama Penceresi</h2>
+          <span class="live-hint" id="syncHint">Anlık</span>
         </div>
 
-        <div class="slider-group">
-          <div class="slider-row">
-            <label for="hRadiusRange">Yanal Arama Yarıçapı</label>
-            <span class="mono value-pill"><span id="hRadiusVal">1500</span> m</span>
+        <div class="control-row">
+          <div class="control-label">
+            <label for="hRadiusRange">Yanal Yarıçap</label>
+            <span class="mono val"><span id="hRadiusVal">1500</span> m</span>
           </div>
           <input id="hRadiusRange" type="range" min="300" max="3000" step="100" value="1500" />
         </div>
 
-        <div class="slider-group">
-          <div class="slider-row">
-            <label for="vWindowRange">Düşey TVDSS Penceresi</label>
-            <span class="mono value-pill">±<span id="vWindowVal">75</span> m</span>
+        <div class="control-row">
+          <div class="control-label">
+            <label for="vWindowRange">Düşey TVDSS</label>
+            <span class="mono val">±<span id="vWindowVal">75</span> m</span>
           </div>
           <input id="vWindowRange" type="range" min="25" max="200" step="5" value="75" />
         </div>
-
-        <button id="btnRunAnalysis" class="btn btn-secondary btn-full" type="button">
-          3B Risk Analizini Güncelle
-        </button>
       </section>
 
-      <section class="panel-section">
-        <div class="section-header">
-          <h2>4. Harita Katmanları</h2>
+      <section class="group">
+        <div class="group-head">
+          <h2>Katmanlar</h2>
         </div>
-        <label class="toggle-item">
-          <input id="chkWells" type="checkbox" checked />
-          <span>Kuyu Başları &amp; 2B Yörüngeler</span>
-        </label>
-        <label class="toggle-item">
-          <input id="chkRiskEvents" type="checkbox" checked />
-          <span>Eşleşen Komşu NPT Olayları</span>
-        </label>
-        <label class="toggle-item">
-          <input id="chkWmsHeatmap" type="checkbox" />
-          <span>GeoServer WMS NPT Isı Haritası</span>
-        </label>
-      </section>
-
-      <!-- Özet KPI Kartları -->
-      <section class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-label">Eşleşen Olay</span>
-          <strong class="kpi-value mono" id="kpiEvents">0</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Geçmiş NPT</span>
-          <strong class="kpi-value mono" id="kpiNpt">0 sa</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">En Riskli Zon</span>
-          <strong class="kpi-value kpi-sm" id="kpiFormation">—</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Maks. Risk Skoru</span>
-          <strong class="kpi-value mono" id="kpiScore">0</strong>
+        <div class="layer-list">
+          <label class="check-row">
+            <input id="chkWells" type="checkbox" checked />
+            <span>Kuyular ve 2B Yörüngeler</span>
+          </label>
+          <label class="check-row">
+            <input id="chkRiskEvents" type="checkbox" checked />
+            <span>Eşleşen NPT Olayları</span>
+          </label>
+          <label class="check-row">
+            <input id="chkCorridor" type="checkbox" checked />
+            <span>Yanal Arama Koridoru</span>
+          </label>
+          <label class="check-row">
+            <input id="chkWmsHeatmap" type="checkbox" />
+            <span>GeoServer WMS Isı Haritası</span>
+          </label>
         </div>
       </section>
 
-      <footer class="sidebar-footer">
-        <small>
-          Veri Bildirimi: Türkiye sahaları <strong>sentetik</strong> test verisidir;
-          Volve Kuzey Denizi verisi Equinor açık veri formatındadır.
-        </small>
+      <section class="group">
+        <div class="group-head">
+          <h2>Altlık Harita</h2>
+        </div>
+        <div class="segmented" role="group" aria-label="Altlık harita seçimi">
+          <button type="button" class="seg-btn active" data-basemap="topo">Topografik</button>
+          <button type="button" class="seg-btn" data-basemap="satellite">Uydu</button>
+          <button type="button" class="seg-btn" data-basemap="osm">Harita</button>
+        </div>
+      </section>
+
+      <footer class="inspector-foot">
+        Türkiye kara sahaları sentetik test verisidir; Volve Kuzey Denizi verisi Equinor açık WITSML 1.4.1 formatındadır.
       </footer>
     </aside>
 
-    <!-- Sağ Ana Alan: Harita + Analiz Sekmeleri -->
-    <section class="content-area">
-      <!-- Harita Konteyneri -->
-      <div class="map-wrapper">
-        <div id="map"></div>
-        <div class="map-legend">
-          <span class="legend-item"><i class="dot dot-well"></i> Kuyu</span>
-          <span class="legend-item"><i class="line line-plan"></i> Planlanan Kuyu</span>
-          <span class="legend-item"><i class="dot dot-critical"></i> Kritik</span>
-          <span class="legend-item"><i class="dot dot-high"></i> Yüksek</span>
-          <span class="legend-item"><i class="dot dot-medium"></i> Orta/Düşük</span>
+    <!-- Sağ Ana Alan: Metrik Şeridi + Harita + Analiz Tabloları -->
+    <section class="stage">
+      <!-- Tek Satır Sade Metrik Şeridi -->
+      <div class="metrics-strip">
+        <div class="metric">
+          <span class="metric-label">Eşleşen Komşu Olay</span>
+          <strong class="metric-value mono" id="kpiEvents">—</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Geçmiş Toplam NPT</span>
+          <strong class="metric-value mono" id="kpiNpt">—</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">En Riskli Formasyon</span>
+          <strong class="metric-value" id="kpiFormation">—</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">En Yüksek Risk Skoru</span>
+          <strong class="metric-value mono" id="kpiScore">—</strong>
         </div>
       </div>
 
-      <!-- Alt Mühendislik Analiz Paneli -->
-      <div class="analysis-drawer">
-        <div class="tabs">
-          <button class="tab-btn active" data-tab="tabProfile" type="button">
-            Derinlik (TVDSS) &amp; Formasyon Risk Profili
-          </button>
-          <button class="tab-btn" data-tab="tabEvents" type="button">
-            Komşu Olaylar &amp; Ham DDR Kanıtları
-          </button>
-          <button class="tab-btn" data-tab="tabAudit" type="button">
-            CRS Doğrulama &amp; Kurumsal Federasyon
-          </button>
+      <!-- Harita Alanı -->
+      <div class="map-pane">
+        <div id="map"></div>
+
+        <div class="map-coords mono" id="mapCoords">37.4500° K · 42.3200° D</div>
+
+        <div class="map-legend">
+          <span class="leg"><i class="sw sw-well"></i>Kuyu</span>
+          <span class="leg"><i class="sw sw-plan"></i>Plan</span>
+          <span class="leg"><i class="sw sw-critical"></i>Kritik</span>
+          <span class="leg"><i class="sw sw-high"></i>Yüksek</span>
+          <span class="leg"><i class="sw sw-medium"></i>Orta</span>
+        </div>
+      </div>
+
+      <!-- Alt Mühendislik Analiz Çekmecesi -->
+      <div class="drawer">
+        <div class="tabs-bar">
+          <div class="tabs">
+            <button class="tab active" data-tab="tabProfile" type="button">
+              Risk Profili <span class="tab-count mono" id="cntZones">0</span>
+            </button>
+            <button class="tab" data-tab="tabEvents" type="button">
+              Komşu Olaylar &amp; DDR <span class="tab-count mono" id="cntEvents">0</span>
+            </button>
+            <button class="tab" data-tab="tabAudit" type="button">
+              CRS Doğrulama &amp; Federasyon
+            </button>
+          </div>
+          <span class="plan-note" id="planDesc"></span>
         </div>
 
-        <!-- Sekme 1: Derinlik Risk Profili -->
-        <div id="tabProfile" class="tab-panel active">
-          <div id="riskZonesContainer" class="table-wrap">
-            <p class="empty-state">Analiz sonucu yükleniyor...</p>
+        <div id="tabProfile" class="tab-body active">
+          <div id="riskZonesContainer" class="table-scroll">
+            <p class="empty">Analiz yükleniyor...</p>
           </div>
         </div>
 
-        <!-- Sekme 2: Komşu Olaylar ve Ham DDR -->
-        <div id="tabEvents" class="tab-panel">
-          <div id="eventsTableContainer" class="table-wrap">
-            <p class="empty-state">Eşleşen olay bulunamadı.</p>
+        <div id="tabEvents" class="tab-body">
+          <div id="eventsTableContainer" class="table-scroll">
+            <p class="empty">Eşleşen olay bulunamadı.</p>
           </div>
         </div>
 
-        <!-- Sekme 3: CRS ve Federasyon -->
-        <div id="tabAudit" class="tab-panel">
-          <div class="audit-grid">
+        <div id="tabAudit" class="tab-body tab-audit-body">
+          <div class="audit-cols">
             <div>
               <h3>ED50 → TUREF / ETRS89 Dönüşüm Doğrulaması</h3>
-              <div id="crsAuditContainer" class="table-wrap"></div>
+              <div id="crsAuditContainer" class="table-scroll"></div>
             </div>
             <div>
-              <h3>MSSQL (tds_fdw) &amp; Oracle Tahmini NPT Maliyeti</h3>
-              <div id="federationContainer" class="table-wrap"></div>
+              <h3>MSSQL (tds_fdw) &amp; Oracle NPT Maliyet Federasyonu</h3>
+              <div id="federationContainer" class="table-scroll"></div>
             </div>
           </div>
         </div>
@@ -188,46 +219,48 @@
 
   <!-- Yeni Kuyu Planı Modalı -->
   <div id="planModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="modalTitle">Yeni Kuyu Planı Ekle (Minimum Curvature → 3B)</h2>
-        <button id="btnClosePlanModal" class="icon-btn" type="button" aria-label="Kapat">✕</button>
+    <div class="modal-surface">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalTitle">Yeni Kuyu Planı</h2>
+          <p class="caption">Sapma istasyonları Minimum Curvature ile 3B <code class="mono">LINESTRING ZM</code>'ye çevrilir.</p>
+        </div>
+        <button id="btnClosePlanModal" class="btn-ghost" type="button" aria-label="Kapat">✕</button>
       </div>
-      <form id="planForm" class="modal-body">
-        <div class="form-grid">
-          <div>
-            <label class="field-label" for="inpPlanName">Plan Adı</label>
-            <input id="inpPlanName" class="text-input" required placeholder="Örn: GBR-PLAN-2026-02" />
+      <form id="planForm" class="modal-form">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="inpPlanName">Plan Adı</label>
+            <input id="inpPlanName" required placeholder="GBR-PLAN-2026-02" />
           </div>
-          <div>
-            <label class="field-label" for="inpRkb">Kule RKB Rakımı (m MSL)</label>
-            <input id="inpRkb" class="text-input mono" type="number" step="0.1" value="1320" required />
+          <div class="field">
+            <label for="inpRkb">Kule RKB Rakımı (m MSL)</label>
+            <input id="inpRkb" class="mono" type="number" step="0.1" value="1320" required />
           </div>
-          <div>
-            <label class="field-label" for="inpLon">Yüzey Boylam (WGS84)</label>
-            <input id="inpLon" class="text-input mono" type="number" step="0.0001" required />
+          <div class="field">
+            <label for="inpLon">Yüzey Boylam (WGS84)</label>
+            <input id="inpLon" class="mono" type="number" step="0.0001" required />
           </div>
-          <div>
-            <label class="field-label" for="inpLat">Yüzey Enlem (WGS84)</label>
-            <input id="inpLat" class="text-input mono" type="number" step="0.0001" required />
+          <div class="field">
+            <label for="inpLat">Yüzey Enlem (WGS84)</label>
+            <input id="inpLat" class="mono" type="number" step="0.0001" required />
           </div>
         </div>
-        <div>
-          <label class="field-label" for="inpStations">
-            Sapma İstasyonları (her satır: <code class="mono">MD, Eğim°, Azimut°</code>)
-          </label>
-          <textarea id="inpStations" class="textarea-input mono" rows="6" required>0, 0, 0
+        <div class="field">
+          <label for="inpStations">Sapma İstasyonları (her satır: <span class="mono">MD, Eğim°, Azimut°</span>)</label>
+          <textarea id="inpStations" class="mono" rows="6" required>0, 0, 0
 600, 1.0, 125
 1300, 14.0, 130
 2100, 22.0, 132
 3100, 18.0, 135
 4100, 12.0, 135</textarea>
         </div>
-        <div class="modal-footer">
-          <span id="planFormMsg" class="muted"></span>
-          <button id="btnSubmitPlan" class="btn btn-primary" type="submit">
-            3B Yörünge Oluştur ve Riski Hesapla
-          </button>
+        <div class="modal-actions">
+          <span id="planFormMsg" class="form-msg"></span>
+          <div class="modal-btns">
+            <button id="btnCancelPlanModal" class="btn-secondary" type="button">İptal</button>
+            <button id="btnSubmitPlan" class="btn-primary" type="submit">Oluştur ve Analiz Et</button>
+          </div>
         </div>
       </form>
     </div>
