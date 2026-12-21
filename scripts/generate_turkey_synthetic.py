@@ -4,9 +4,10 @@
 Hiçbir gerçek TPAO/TPIC kuyu koordinatı veya gizli operasyonel veri içermez.
 
 Sahalar ve Yerel TUREF 3° TM Analiz SRID'leri:
-  1) GABAR-SYN   (Şırnak bölgesi)   -> Kaynak: ED50 UTM 38N (23038), Analiz: TUREF TM42 (5258)
-  2) BATMAN-SYN  (Batman bölgesi)   -> Kaynak: ED50 UTM 37N (23037), Analiz: TUREF TM42 (5258)
-  3) ADIYAMAN-SYN (Adıyaman bölgesi)-> Kaynak: ED50 UTM 37N (23037), Analiz: TUREF TM39 (5257)
+  1) GABAR-SYN    (Şırnak bölgesi)   -> Kaynak: ED50 UTM 38N (23038), Analiz: TUREF TM42 (5258)
+  2) BATMAN-SYN   (Batman bölgesi)   -> Kaynak: ED50 UTM 37N (23037), Analiz: TUREF TM42 (5258)
+  3) ADIYAMAN-SYN (Adıyaman bölgesi) -> Kaynak: ED50 UTM 37N (23037), Analiz: TUREF TM39 (5257)
+  4) TRAKYA-SYN   (Lüleburgaz/Trakya)-> Kaynak: ED50 UTM 35N (23035), Analiz: TUREF TM27 (5253)
 """
 
 from __future__ import annotations
@@ -110,6 +111,51 @@ def _turkish_ddr_templates() -> Dict[str, List[Dict]]:
                 "text": "Derdere derin karbonat kesiminde takım sıkışması gelişti. Petrol hapı basılıp jar vuruldu, kurtarma operasyonu gerekmeden serbest kaldı.",
             },
         ],
+        # Trakya Doğal Gaz Havzası formasyon şablonları
+        "Danişmen": [
+            {
+                "iadc_code": "WC",
+                "npt": (6.0, 14.0),
+                "mw": (1.22, 1.32),
+                "text": "Danişmen killi şeyl kesiminde şeyl şişmesi ve kuyu daralması gözlendi; KCl/polimer katkısı artırılıp tarama yapıldı.",
+            },
+        ],
+        "Osmancık": [
+            {
+                "iadc_code": "LC",
+                "npt": (10.0, 22.0),
+                "mw": (1.16, 1.24),
+                "text": "Osmancık kumtaşı seviyesinde kısmi çamur kaçağı gelişti (14 m3/saat). İnce taneli LCM basıldı ve sirkülasyon normale döndü.",
+            },
+        ],
+        "Mezardere": [
+            {
+                "iadc_code": "GK",
+                "npt": (16.0, 36.0),
+                "mw": (1.42, 1.56),
+                "text": "Mezardere aşırı basınçlı şeyl geçişinde gaz gelişi ve kuyu akışı gözlendi. BOP kapatıldı, kuyu kontrolü uygulanarak çamur {mw} SG'ye çıkarıldı.",
+            },
+            {
+                "iadc_code": None,
+                "npt": (10.0, 20.0),
+                "mw": (1.38, 1.48),
+                "text": "Mezardere şeylinde kuyu duvarı göçmesi ve yoğun kavlama oluştu; geri tarama yapılarak delik temizlendi.",
+            },
+        ],
+        "Hamitabat": [
+            {
+                "iadc_code": "GK",
+                "npt": (22.0, 44.0),
+                "mw": (1.50, 1.64),
+                "text": "Hamitabat doğal gaz rezervuar kumtaşında yüksek basınç zonu kesildi, gaz gelişi nedeniyle BOP kapatılıp kuyu kontrolü uygulandı.",
+            },
+            {
+                "iadc_code": "SP",
+                "npt": (20.0, 38.0),
+                "mw": (1.46, 1.58),
+                "text": "Hamitabat derin kumtaşında yüksek çamur ağırlığı altında diferansiyel sıkışma sonucu boru sıkışması yaşandı; 7 saat jar vuruldu.",
+            },
+        ],
     }
 
 
@@ -168,6 +214,25 @@ def generate_dataset(output_path: Path) -> Dict:
             "rigs": ["TP1000-ADY"],
             "well_prefix": "ADY",
             "well_count": 3,
+            "basin": "SE_ANATOLIA",
+        },
+        {
+            "field_code": "TRAKYA-SYN",
+            "name": "Trakya Doğal Gaz Sahası (Sentetik TPIC Senaryosu)",
+            "region_code": "TRAKYA",
+            "analysis_srid": 5253,  # TUREF / TM27
+            "center_lon": 27.35,
+            "center_lat": 41.40,
+            "expected_bbox": [26.6, 40.9, 28.1, 41.9],
+            "description": "Trakya Havzası doğal gaz sondajı ve en batı TUREF TM27 (EPSG:5253) senaryosu. Kaynak: ED50 UTM 35N (23035) -> TUREF TM27 (5253).",
+            "raw_srid": 23035,
+            "base_raw_x": 529200.0,
+            "base_raw_y": 4583500.0,
+            "rkb_range": (68.0, 142.0),
+            "rigs": ["TP1000-TRK", "TP1500-TRK"],
+            "well_prefix": "TRK",
+            "well_count": 4,
+            "basin": "THRACE",
         },
     ]
 
@@ -175,16 +240,23 @@ def generate_dataset(output_path: Path) -> Dict:
     planned_out = []
 
     for fld in fields:
-        # Saha içindeki hedef TVDSS formasyon sınırları (tüm kuyularda tutarlı jeolojik yapı!)
-        # Not: Kara sahalarında RKB ~700-1500m olduğundan TVDSS değerleri sığda negatif, derinde pozitiftir.
-        # Farklı rakımlı iki kuyunun aynı TVDSS formasyonunu kestiğini kanıtlamak için MD = TVDSS + RKB (+ sapma) kuruyoruz.
-        form_tvdss = [
-            ("Germav", 200.0, 950.0, "Şeyl / Marn"),
-            ("Garzan", 950.0, 1450.0, "Çatlaklı Kireçtaşı"),
-            ("Karaboğaz", 1450.0, 1700.0, "Bitümlü Kireçtaşı / Çört"),
-            ("Mardin Grubu", 1700.0, 2350.0, "Dolomitik Kireçtaşı"),
-            ("Derdere", 2350.0, 2750.0, "Derin Karbonat"),
-        ]
+        if fld.get("basin") == "THRACE":
+            form_tvdss = [
+                ("Danişmen", 450.0, 1050.0, "Killi Kumtaşı / Şeyl"),
+                ("Osmancık", 1050.0, 1650.0, "Deltaik Kumtaşı"),
+                ("Mezardere", 1650.0, 2350.0, "Aşırı Basınçlı Şeyl"),
+                ("Hamitabat", 2350.0, 2950.0, "Doğal Gaz Rezervuar Kumtaşı"),
+            ]
+            target_label = "Hamitabat doğal gaz rezervuarı"
+        else:
+            form_tvdss = [
+                ("Germav", 200.0, 950.0, "Şeyl / Marn"),
+                ("Garzan", 950.0, 1450.0, "Çatlaklı Kireçtaşı"),
+                ("Karaboğaz", 1450.0, 1700.0, "Bitümlü Kireçtaşı / Çört"),
+                ("Mardin Grubu", 1700.0, 2350.0, "Dolomitik Kireçtaşı"),
+                ("Derdere", 2350.0, 2750.0, "Derin Karbonat"),
+            ]
+            target_label = "Mardin Grubu"
 
         for idx in range(1, fld["well_count"] + 1):
             # Komşu (offset) kuyular 350m - 1200m yanal aralıkta kümelensin
@@ -217,11 +289,14 @@ def generate_dataset(output_path: Path) -> Dict:
             spud = date(2023 + (idx % 3), 1 + (idx * 2 % 11), 5 + (idx * 3 % 20))
             ddr_records = []
             # Her kuyuda 3-5 gerçekçi Türkçe DDR NPT olayı üret
-            selected_forms = ["Germav", "Garzan", "Mardin Grubu"]
-            if idx % 2 == 0:
-                selected_forms.append("Karaboğaz")
-            if idx % 3 == 0:
-                selected_forms.append("Derdere")
+            if fld.get("basin") == "THRACE":
+                selected_forms = ["Danişmen", "Osmancık", "Mezardere", "Hamitabat"]
+            else:
+                selected_forms = ["Germav", "Garzan", "Mardin Grubu"]
+                if idx % 2 == 0:
+                    selected_forms.append("Karaboğaz")
+                if idx % 3 == 0:
+                    selected_forms.append("Derdere")
 
             for day_offset, fname in enumerate(selected_forms, start=1):
                 ft_match = next((x for x in formation_tops if x["formation_name"] == fname), None)
@@ -267,12 +342,13 @@ def generate_dataset(output_path: Path) -> Dict:
 
         # Her saha için 1 adet hazır planlanan kuyu (tam ortadan, komşu olayları kesecek şekilde)
         plan_rkb = round((fld["rkb_range"][0] + fld["rkb_range"][1]) / 2.0, 1)
-        plan_td = round((plan_rkb + 2700.0) * 1.05 / 50.0) * 50.0
+        max_target_tvdss = 2900.0 if fld.get("basin") == "THRACE" else 2700.0
+        plan_td = round((plan_rkb + max_target_tvdss) * 1.05 / 50.0) * 50.0
         planned_out.append(
             {
                 "field_code": fld["field_code"],
                 "plan_name": f"{fld['well_prefix']}-PLAN-2026-01",
-                "description": f"{fld['name']} için Mardin Grubu hedefli planlanan yeni kuyu (offset risk demo senaryosu).",
+                "description": f"{fld['name']} için {target_label} hedefli planlanan yeni kuyu.",
                 "rkb_elevation_m": plan_rkb,
                 "raw_srid": fld["raw_srid"],
                 "raw_x": fld["base_raw_x"] + 120.0,
@@ -288,7 +364,7 @@ def generate_dataset(output_path: Path) -> Dict:
             "seed": SEED,
         },
         "fields": [
-            {k: v for k, v in f.items() if k not in ("raw_srid", "base_raw_x", "base_raw_y", "rkb_range", "rigs", "well_prefix", "well_count")}
+            {k: v for k, v in f.items() if k not in ("raw_srid", "base_raw_x", "base_raw_y", "rkb_range", "rigs", "well_prefix", "well_count", "basin")}
             for f in fields
         ],
         "wells": wells_out,

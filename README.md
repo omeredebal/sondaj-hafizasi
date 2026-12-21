@@ -83,7 +83,7 @@ flowchart LR
 | :--- | :--- |
 | **3B Kuyu Modeli** | `LINESTRING ZM` (`X = Easting`, `Y = Northing`, `Z = -TVDSS`, `M = MD`). Farklı rakımlı kara kuleleri deniz seviyesi kotunda (`TVDSS`) hizalanır; DDR derinlikleri `ST_LocateAlong` ile 3B noktaya dönüşür. |
 | **Anizotropik 3B Arama** | `gist_geometry_ops_nd` n-boyutlu indeksiyle `ST_3DDWithin` kaba elemesi + ayrı yanal (`ST_Distance`) ve düşey (`ABS(ΔZ)`) mühendislik filtresi. |
-| **Türkiye Çoklu TUREF CRS** | Tek dilim yerine havza bazlı 3° TM dilimleri: Adıyaman `EPSG:5257` (TM39), Batman/Gabar `EPSG:5258` (TM42), Volve `EPSG:25831`. Ham ED50 koordinatları ve kaynak SRID korunur. |
+| **Türkiye Çoklu TUREF CRS** | Tek dilim yerine havza bazlı 3° TM dilimleri: Trakya `EPSG:5253` (TM27), Adıyaman `EPSG:5257` (TM39), Batman/Gabar `EPSG:5258` (TM42), Volve `EPSG:25831`. Ham ED50 koordinatları ve kaynak SRID korunur. |
 | **Kurumsal DBA & Güvenlik** | Bölge bazlı **Row-Level Security (RLS)**, **pgBackRest** tam/WAL yedekleme, `PARTITION BY RANGE` zaman serisi + **BRIN** indeks. |
 | **Çoklu RDBMS Federasyonu** | PostgreSQL içinden `tds_fdw` ile canlı MS SQL Server sorgulama + Python `oracledb` Thin Mode ile Oracle 23ai senkronizasyonu. |
 | **Coğrafi Yayın Otomasyonu** | GeoServer workspace, PostGIS DataStore, 4 katman (`v_gs_*` tek-SRID görünümleri), parametreli SQL View ve 4 SLD stili (`vec:Heatmap` dahil) REST API ile tek komutla yayınlanır. |
@@ -211,4 +211,4 @@ sondaj-hafizasi/
 ## Veri ve Sorumluluk Bildirimi
 
 - **Equinor Volve** örnekleri açık veri standardı WITSML 1.4.1 formatındadır (`is_synthetic = false`).
-- **Türkiye kara sahaları** (Gabar, Batman, Adıyaman) ve Türkçe DDR metinleri eğitim ve portföy geliştirme amaçlı üretilmiş **%100 sentetik** verilerdir (`is_synthetic = true`). Herhangi bir kurumun (TPIC, TPAO, Tüpraş vb.) resmî veya gizli saha verisini içermez.
+- **Türkiye kara sahaları** (Gabar, Batman, Adıyaman, Trakya) ve Türkçe DDR metinleri eğitim ve portföy geliştirme amaçlı üretilmiş **%100 sentetik** verilerdir (`is_synthetic = true`). Herhangi bir kurumun (TPIC, TPAO, Tüpraş vb.) resmî veya gizli saha verisini içermez.

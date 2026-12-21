@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS telemetry.drilling_alerts (
     rig_code          VARCHAR(32) NOT NULL,
     wellbore_id       INTEGER NOT NULL,
     bit_md_m          DOUBLE PRECISION NOT NULL,
-    matched_event_id  BIGINT REFERENCES core.drilling_events(event_id),
+    matched_event_id  BIGINT REFERENCES core.drilling_events(event_id) ON DELETE SET NULL,
     event_type        VARCHAR(64) NOT NULL,
     severity          VARCHAR(16) NOT NULL,
     horizontal_dist_m DOUBLE PRECISION NOT NULL,

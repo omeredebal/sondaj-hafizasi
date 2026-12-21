@@ -202,21 +202,70 @@ function conciseFieldSummary(field) {
   if (field.fieldCode === "GABAR-SYN") return "ED50 UTM 38N (23038) → TUREF TM42 · RKB 1180–1520 m";
   if (field.fieldCode === "BATMAN-SYN") return "ED50 UTM 37N (23037) → TUREF TM42 · RKB 640–725 m";
   if (field.fieldCode === "ADIYAMAN-SYN") return "ED50 UTM 37N (23037) → TUREF TM39 · RKB 720–860 m";
+  if (field.fieldCode === "TRAKYA-SYN") return "ED50 UTM 35N (23035) → TUREF TM27 · RKB 68–142 m";
   if (field.fieldCode === "VOLVE-15-9") return "ED50 UTM 31N (23031) → ETRS89 UTM 31N · Blok 15/9";
   return field.description || "";
 }
 
+const CHECK_SVG = `<svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+function closeAllDropdowns() {
+  document.querySelectorAll(".dropdown.open").forEach((dd) => {
+    dd.classList.remove("open");
+    const btn = dd.querySelector(".dropdown-trigger");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  });
+}
+
+function toggleDropdown(dropdownId) {
+  const target = document.getElementById(dropdownId);
+  const willOpen = !target.classList.contains("open");
+  closeAllDropdowns();
+  if (willOpen) {
+    target.classList.add("open");
+    const btn = target.querySelector(".dropdown-trigger");
+    if (btn) btn.setAttribute("aria-expanded", "true");
+  }
+}
+
 function renderFieldDropdown() {
-  const sel = document.getElementById("fieldSelect");
-  sel.innerHTML = state.fields
-    .map((f) => `<option value="${f.fieldId}">${escapeHtml(shortFieldName(f.name))}</option>`)
+  const menu = document.getElementById("fieldMenu");
+  const activeId = state.selectedField?.fieldId;
+  menu.innerHTML = state.fields
+    .map((f) => {
+      const sel = f.fieldId === activeId ? "selected" : "";
+      const kind = f.isSynthetic ? "Sentetik" : "Açık Veri";
+      return `
+        <li class="dropdown-option ${sel}" role="option" aria-selected="${Boolean(sel)}" data-field-id="${f.fieldId}">
+          <div class="opt-main">
+            <span class="opt-title">${escapeHtml(shortFieldName(f.name))}</span>
+            <span class="opt-sub">${escapeHtml(f.regionCode)} · ${kind}</span>
+          </div>
+          <div class="opt-right">
+            <span class="opt-srid mono">EPSG:${f.analysisSrid}</span>
+            ${CHECK_SVG}
+          </div>
+        </li>`;
+    })
     .join("");
+
+  menu.querySelectorAll(".dropdown-option").forEach((li) => {
+    li.addEventListener("click", () => {
+      closeAllDropdowns();
+      onFieldChanged(Number(li.dataset.fieldId));
+    });
+  });
+
+  if (state.selectedField) {
+    document.getElementById("fieldTriggerText").textContent = shortFieldName(state.selectedField.name);
+  }
 }
 
 async function onFieldChanged(fieldId) {
   const field = state.fields.find((f) => f.fieldId === Number(fieldId));
   if (!field) return;
   state.selectedField = field;
+  renderFieldDropdown();
 
   document.getElementById("lblSrid").textContent = `EPSG:${field.analysisSrid}`;
   document.getElementById("lblRegion").textContent = field.regionCode;
@@ -256,10 +305,41 @@ async function onFieldChanged(fieldId) {
 }
 
 function renderPlanDropdown() {
-  const sel = document.getElementById("planSelect");
-  sel.innerHTML = state.plans
-    .map((p) => `<option value="${p.planId}">${escapeHtml(p.planName)}</option>`)
+  const menu = document.getElementById("planMenu");
+  const activeId = state.selectedPlan?.planId;
+  if (!state.plans.length) {
+    menu.innerHTML = `<li class="empty" style="padding:10px">Plan yok</li>`;
+    document.getElementById("planTriggerText").textContent = "Plan yok";
+    return;
+  }
+
+  menu.innerHTML = state.plans
+    .map((p) => {
+      const sel = p.planId === activeId ? "selected" : "";
+      const sub = p.maxMdM
+        ? `${Number(p.minMdM ?? 0).toFixed(0)}–${Number(p.maxMdM).toFixed(0)} m MD · RKB ${Number(p.rkbElevationM).toFixed(0)} m`
+        : `RKB ${Number(p.rkbElevationM).toFixed(0)} m`;
+      return `
+        <li class="dropdown-option ${sel}" role="option" aria-selected="${Boolean(sel)}" data-plan-id="${p.planId}">
+          <div class="opt-main">
+            <span class="opt-title mono">${escapeHtml(p.planName)}</span>
+            <span class="opt-sub mono">${sub}</span>
+          </div>
+          <div class="opt-right">${CHECK_SVG}</div>
+        </li>`;
+    })
     .join("");
+
+  menu.querySelectorAll(".dropdown-option").forEach((li) => {
+    li.addEventListener("click", () => {
+      closeAllDropdowns();
+      onPlanChanged(Number(li.dataset.planId));
+    });
+  });
+
+  if (state.selectedPlan) {
+    document.getElementById("planTriggerText").textContent = state.selectedPlan.planName;
+  }
 }
 
 function renderWellsOnMap(wells) {
@@ -354,6 +434,7 @@ async function onPlanChanged(planId) {
   const plan = state.plans.find((p) => p.planId === Number(planId));
   if (!plan) return;
   state.selectedPlan = plan;
+  renderPlanDropdown();
 
   document.getElementById("lblPlanRkb").textContent = `${Number(plan.rkbElevationM).toFixed(1)} m`;
   const planNote = document.getElementById("planDesc");
@@ -655,8 +736,20 @@ function scheduleRiskRefresh() {
 }
 
 function bindUIEvents() {
-  document.getElementById("fieldSelect").addEventListener("change", (e) => onFieldChanged(e.target.value));
-  document.getElementById("planSelect").addEventListener("change", (e) => onPlanChanged(e.target.value));
+  document.getElementById("fieldTrigger").addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleDropdown("fieldDropdown");
+  });
+  document.getElementById("planTrigger").addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleDropdown("planDropdown");
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".dropdown")) closeAllDropdowns();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAllDropdowns();
+  });
 
   const hRange = document.getElementById("hRadiusRange");
   const vRange = document.getElementById("vWindowRange");
@@ -745,7 +838,6 @@ function bindUIEvents() {
       closeModal();
       msg.textContent = "";
       await onFieldChanged(state.selectedField.fieldId);
-      document.getElementById("planSelect").value = created.planId;
       await onPlanChanged(created.planId);
     } catch (err) {
       msg.textContent = `Hata: ${err.message}`;

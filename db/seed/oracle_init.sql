@@ -20,6 +20,10 @@ INSERT INTO sondaj_ora.WELL_MASTER VALUES ('TR-SYN-BTM-001', 'SYN-AR-M47-11', 'T
 INSERT INTO sondaj_ora.WELL_MASTER VALUES ('TR-SYN-BTM-002', 'SYN-AR-M47-11', 'TPAO / TPIC (Sentetik)', 'DEVELOPMENT', 'Garzan / Mardin', 5100000);
 INSERT INTO sondaj_ora.WELL_MASTER VALUES ('TR-SYN-ADY-001', 'SYN-AR-M41-04', 'TPAO / TPIC (Sentetik)', 'DEVELOPMENT', 'Karaboğa / Mardin', 4600000);
 INSERT INTO sondaj_ora.WELL_MASTER VALUES ('TR-SYN-ADY-002', 'SYN-AR-M41-04', 'TPAO / TPIC (Sentetik)', 'EXPLORATION', 'Derdere', 5200000);
+INSERT INTO sondaj_ora.WELL_MASTER VALUES ('TR-SYN-TRK-001', 'SYN-AR-F19-08', 'TPAO / TPIC (Sentetik)', 'DEVELOPMENT', 'Hamitabat Doğal Gaz', 5800000);
+INSERT INTO sondaj_ora.WELL_MASTER VALUES ('TR-SYN-TRK-002', 'SYN-AR-F19-08', 'TPAO / TPIC (Sentetik)', 'DEVELOPMENT', 'Mezardere / Hamitabat', 6100000);
+INSERT INTO sondaj_ora.WELL_MASTER VALUES ('TR-SYN-TRK-003', 'SYN-AR-F19-09', 'TPAO / TPIC (Sentetik)', 'APPRAISAL',   'Hamitabat Doğal Gaz', 6350000);
+INSERT INTO sondaj_ora.WELL_MASTER VALUES ('TR-SYN-TRK-004', 'SYN-AR-F19-09', 'TPAO / TPIC (Sentetik)', 'DEVELOPMENT', 'Osmancık / Hamitabat', 5950000);
 INSERT INTO sondaj_ora.WELL_MASTER VALUES ('NO-15-9-F-1',    'PL046-VOLVE',   'Equinor (Açık Veri)',    'EXPLORATION', 'Hugin Formation', 32000000);
 INSERT INTO sondaj_ora.WELL_MASTER VALUES ('NO-15-9-F-12',   'PL046-VOLVE',   'Equinor (Açık Veri)',    'DEVELOPMENT', 'Hugin Formation', 29500000);
 COMMIT;

@@ -32,6 +32,10 @@ INSERT INTO dbo.RigDailyCosts (rig_code, well_uwi, day_rate_usd, rig_hp, rig_con
 ('TP1000-BTM', 'TR-SYN-BTM-002', 34500.00, 1000, 'TPIC (Sentetik)'),
 ('TP1000-ADY', 'TR-SYN-ADY-001', 33000.00, 1000, 'TPIC (Sentetik)'),
 ('TP1000-ADY', 'TR-SYN-ADY-002', 33500.00, 1000, 'TPIC (Sentetik)'),
+('TP1000-TRK', 'TR-SYN-TRK-001', 36000.00, 1000, 'TPIC (Sentetik)'),
+('TP1500-TRK', 'TR-SYN-TRK-002', 41500.00, 1500, 'TPIC (Sentetik)'),
+('TP1000-TRK', 'TR-SYN-TRK-003', 36000.00, 1000, 'TPIC (Sentetik)'),
+('TP1500-TRK', 'TR-SYN-TRK-004', 41500.00, 1500, 'TPIC (Sentetik)'),
 ('MAERSK-INS', 'NO-15-9-F-1',    185000.00, 3000, 'Equinor Volve (Açık Veri)'),
 ('MAERSK-INS', 'NO-15-9-F-12',   185000.00, 3000, 'Equinor Volve (Açık Veri)');
 GO

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
 </head>
 <body>
   <!-- Üst Tek Satır Araç Çubuğu -->
@@ -30,13 +30,29 @@
       <span class="divider" aria-hidden="true"></span>
 
       <div class="header-control">
-        <label for="fieldSelect">Saha</label>
-        <select id="fieldSelect" class="header-select"></select>
+        <span class="header-label">Saha</span>
+        <div class="dropdown" id="fieldDropdown">
+          <button type="button" class="dropdown-trigger" id="fieldTrigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="dropdown-text" id="fieldTriggerText">Yükleniyor...</span>
+            <svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <ul class="dropdown-menu" id="fieldMenu" role="listbox" aria-label="Saha seçimi"></ul>
+        </div>
       </div>
 
       <div class="header-control">
-        <label for="planSelect">Plan</label>
-        <select id="planSelect" class="header-select"></select>
+        <span class="header-label">Plan</span>
+        <div class="dropdown" id="planDropdown">
+          <button type="button" class="dropdown-trigger dropdown-trigger-plan" id="planTrigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="dropdown-text mono" id="planTriggerText">—</span>
+            <svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-plan" id="planMenu" role="listbox" aria-label="Plan seçimi"></ul>
+        </div>
       </div>
     </div>
 
@@ -281,6 +297,6 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

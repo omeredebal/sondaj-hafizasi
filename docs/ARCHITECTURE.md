@@ -41,6 +41,7 @@ Türkiye **26° D – 45° D** boylamları arasında 7 adet 3° TUREF Transverse
 | Gabar (Sentetik) | `EPSG:23038` (ED50 / UTM 38N) | `EPSG:5258` (TUREF / TM42) | `EPSG:4326` |
 | Batman (Sentetik) | `EPSG:23037` (ED50 / UTM 37N) | `EPSG:5258` (TUREF / TM42) | `EPSG:4326` |
 | Adıyaman (Sentetik) | `EPSG:23037` (ED50 / UTM 37N) | `EPSG:5257` (TUREF / TM39) | `EPSG:4326` |
+| Trakya Doğal Gaz (Sentetik) | `EPSG:23035` (ED50 / UTM 35N) | `EPSG:5253` (TUREF / TM27) | `EPSG:4326` |
 | Volve (Açık Veri) | `EPSG:23031` (ED50 / UTM 31N) | `EPSG:25831` (ETRS89 / UTM 31N) | `EPSG:4326` |
 
 - Kaynak ham koordinatlar (`raw_x`, `raw_y`, `raw_srid`) asla silinmez.
