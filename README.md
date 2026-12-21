@@ -13,6 +13,10 @@
     <img src="https://img.shields.io/badge/GeoServer_2.28-0092C8" alt="GeoServer" />
     <img src="https://img.shields.io/badge/License-MIT-235A5C" alt="MIT License" />
   </p>
+
+  <br />
+  <img src="docs/assets/dashboard-preview.jpg" alt="Sondaj Hafızası — 3B CBS Risk Analizi Arayüzü" width="100%" />
+  <p><em>Batman Kara Sahası (Sentetik, TUREF TM42 / EPSG:5258) — 3B arama koridoru, TVDSS risk profili ve canlı PostGIS + SignalR izleme</em></p>
 </div>
 
 ---
