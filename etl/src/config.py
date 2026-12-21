@@ -7,7 +7,7 @@ from pathlib import Path
 class Settings:
     pg_dsn: str = os.getenv(
         "PG_DSN",
-        "postgresql://postgres:SondajPostgis!2026@localhost:5432/sondaj_db",
+        "postgresql://postgres:SondajPostgis!2026@localhost:5433/sondaj_db",
     )
     geoserver_url: str = os.getenv("GEOSERVER_URL", "http://localhost:8080/geoserver/rest")
     geoserver_user: str = os.getenv("GEOSERVER_USER", "admin")

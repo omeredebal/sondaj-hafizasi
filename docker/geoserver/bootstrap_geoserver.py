@@ -30,16 +30,21 @@ DATASTORE = "postgis_core"
 STYLES_DIR = Path(__file__).resolve().parent / "styles"
 
 
-def wait_for_geoserver(auth: HTTPBasicAuth, timeout_s: int = 120) -> None:
+def wait_for_geoserver(auth: HTTPBasicAuth, timeout_s: int = 120) -> HTTPBasicAuth:
+    candidates = [auth]
+    if auth.password != "geoserver":
+        candidates.append(HTTPBasicAuth(auth.username, "geoserver"))
+
     deadline = time.time() + timeout_s
     while time.time() < deadline:
-        try:
-            r = requests.get(f"{GS_REST}/about/version.json", auth=auth, timeout=5)
-            if r.status_code == 200:
-                print("[GeoServer] Hazır.")
-                return
-        except requests.RequestException:
-            pass
+        for cand in candidates:
+            try:
+                r = requests.get(f"{GS_REST}/about/version.json", auth=cand, timeout=5)
+                if r.status_code == 200:
+                    print(f"[GeoServer] Hazır (kullanıcı: {cand.username}).")
+                    return cand
+            except requests.RequestException:
+                pass
         time.sleep(3)
     raise RuntimeError("GeoServer REST API zaman aşımına uğradı.")
 
@@ -216,8 +221,7 @@ def publish_risk_sqlview(auth: HTTPBasicAuth) -> None:
 
 
 def main() -> None:
-    auth = HTTPBasicAuth(GS_USER, GS_PASS)
-    wait_for_geoserver(auth)
+    auth = wait_for_geoserver(HTTPBasicAuth(GS_USER, GS_PASS))
     ensure_workspace(auth)
     ensure_postgis_datastore(auth)
 

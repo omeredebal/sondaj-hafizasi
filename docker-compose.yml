@@ -42,7 +42,7 @@ services:
       - "-c"
       - "random_page_cost=1.1"
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       - postgis_data:/var/lib/postgresql/data
       - pgbackrest_repo:/var/lib/pgbackrest

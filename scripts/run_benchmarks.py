@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import psycopg
@@ -31,7 +31,7 @@ def run_benchmark() -> dict:
                 CREATE UNLOGGED TABLE audit.bench_events_3d AS
                 SELECT
                     g AS event_id,
-                    (1 + (g % 3)) AS field_id,
+                    (1 + (g %% 3)) AS field_id,
                     ST_SetSRID(
                         ST_MakePoint(
                             500000.0 + (random() * 60000.0),
@@ -84,7 +84,7 @@ def run_benchmark() -> dict:
             cur.execute("DROP TABLE IF EXISTS audit.bench_events_3d;")
 
             result = {
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 "row_count": ROW_COUNT,
                 "seq_scan_ms": round(no_idx_ms, 2),
                 "gist_nd_index_ms": round(idx_ms, 2),

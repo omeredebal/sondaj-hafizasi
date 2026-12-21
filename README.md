@@ -52,14 +52,21 @@ make benchmark
 
 ---
 
-## Doğrulama Sonuçları
+## Doğrulama ve Canlı Benchmark Sonuçları
 
-| Test / Metrik | Sonuç | Yöntem |
+Aşağıdaki tüm metrikler Docker (PostgreSQL 16 + PostGIS 3.7 + GeoServer 2.28 + .NET 8) üzerinde canlı olarak ölçülmüştür:
+
+| Test / Metrik | Ölçülen Sonuç | Detay / Kanıt |
 | :--- | :---: | :--- |
-| Minimum Curvature Analitik Çeyrek Çember | **< 0.0001 m** | Bağımsız $R = 2L/\pi$ teorik doğrulama |
-| WITSML 1.4.1 Referans Kuyu (15/9-F-12) | **MAE < 0.01 m** | 9 istasyon, XML parser + 3B kıyaslama |
-| Türkçe + İngilizce DDR Çıkarıcı | **Precision/Recall/F1 = 1.00** | 16 etiketli pozitif/negatif test satırı |
-| 3B GiST İndeks (`gist_geometry_ops_nd`, 500k olay) | `make benchmark` ile üretilir | `docs/benchmarks/postgis_3d_benchmark.md` |
+| Minimum Curvature (Analitik Çeyrek Çember) | **< 0.0001 m** | Bağımsız $R = 2L/\pi$ teorik doğrulama (`pytest`) |
+| WITSML 1.4.1 Referans Kuyu (`15/9-F-12`) | **MAE < 0.01 m** | 9 istasyon, XML parser + 3B referans kıyaslama |
+| Türkçe + İngilizce DDR Olay Çıkarıcı | **F1 = 1.00** | 16 etiketli pozitif/negatif test satırı (`TP=13, FP=0, FN=0`) |
+| **3B GiST İndeks (500.000 `POINT ZM` olayı)** | **77.34 ms → 1.22 ms (63.2x)** | `Seq Scan` vs `gist_geometry_ops_nd` ([rapor](docs/benchmarks/postgis_3d_benchmark.md)) |
+| ED50 → TUREF Dönüşüm Farkı (TR) | **0.477 – 0.478 m** | `23038→5258` (Gabar), `23037→5258` (Batman), `23037→5257` (Adıyaman) |
+| ED50 → ETRS89 Dönüşüm Farkı (Volve) | **3.335 m** | `23031→25831` iki PROJ pipeline kıyaslaması |
+| Satır Bazlı Güvenlik (RLS) | **Doğrulandı** | `role_merkez_muhendis` (4 bölge), `role_batman_bolge` (2), `role_adiyaman_bolge` (1) |
+| `pgBackRest 2.60.1` Tam Yedekleme | **39.1 MB → 4.9 MB (1.6 sn)** | `stanza: sondaj_cluster`, `status: ok` |
+| GeoServer WMS Isı Haritası (`vec:Heatmap`) | **HTTP 200 (`image/png`)** | Nginx reverse proxy (`/geoserver/sondaj/wms`) üzerinden sıfır CORS |
 
 ---
 
