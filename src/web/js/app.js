@@ -624,6 +624,9 @@ function bindUIEvents() {
   document.getElementById("btnOpenPlanModal").addEventListener("click", () => modal.classList.remove("hidden"));
   document.getElementById("btnClosePlanModal").addEventListener("click", closeModal);
   document.getElementById("btnCancelPlanModal").addEventListener("click", closeModal);
+  document.getElementById("btnCloseLiveAlert").addEventListener("click", () => {
+    document.getElementById("liveAlertPanel").classList.add("hidden");
+  });
 
   document.getElementById("planForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -671,4 +674,42 @@ function bindUIEvents() {
   });
 }
 
-init();
+async function connectRealtimeAlerts() {
+  if (!state.liveMode || typeof signalR === "undefined") return;
+  const hubUrl = window.location.protocol === "file:"
+    ? "http://localhost:5051/hubs/alerts"
+    : "/hubs/alerts";
+
+  try {
+    const conn = new signalR.HubConnectionBuilder()
+      .withUrl(hubUrl)
+      .withAutomaticReconnect([3000, 10000, 30000])
+      .configureLogging(signalR.LogLevel.Error)
+      .build();
+
+    conn.on("DrillingAlert", (payload) => {
+      const panel = document.getElementById("liveAlertPanel");
+      const list = document.getElementById("liveAlertList");
+      panel.classList.remove("hidden");
+
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <span class="sev sev-${escapeHtml(payload.severity)}">${formatSeverity(payload.severity)}</span>
+        <strong class="mono"> ${escapeHtml(payload.rigCode)} · ${payload.bitMdM} m</strong><br/>
+        ${escapeHtml(payload.message)}
+      `;
+      list.prepend(li);
+      while (list.children.length > 6) list.removeChild(list.lastChild);
+    });
+
+    await conn.start();
+    const statusText = document.getElementById("statusText");
+    if (!statusText.textContent.includes("Canlı İzleme")) {
+      statusText.textContent += " · Canlı İzleme";
+    }
+  } catch (_) {
+    // Faz 3 (--profile realtime) kapalıyken sessizce pasif kalır
+  }
+}
+
+init().then(connectRealtimeAlerts);

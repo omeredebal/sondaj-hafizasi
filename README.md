@@ -67,6 +67,8 @@ Aşağıdaki tüm metrikler Docker (PostgreSQL 16 + PostGIS 3.7 + GeoServer 2.28
 | Satır Bazlı Güvenlik (RLS) | **Doğrulandı** | `role_merkez_muhendis` (4 bölge), `role_batman_bolge` (2), `role_adiyaman_bolge` (1) |
 | `pgBackRest 2.60.1` Tam Yedekleme | **39.1 MB → 4.9 MB (1.6 sn)** | `stanza: sondaj_cluster`, `status: ok` |
 | GeoServer WMS Isı Haritası (`vec:Heatmap`) | **HTTP 200 (`image/png`)** | Nginx reverse proxy (`/geoserver/sondaj/wms`) üzerinden sıfır CORS |
+| **Oracle Free 23ai + MS SQL Server (`tds_fdw`)** | **Doğrulandı (`HTTP 200`)** | 3 veritabanı tek SQL görünümünde: PostGIS 3B + MSSQL kule ücreti + Oracle AFE bütçesi (`/api/federation/npt-cost`) |
+| **Faz 3 Canlı Uyarı (RabbitMQ + SignalR)** | **32 log · 3 canlı uyarı** | `15/9-F-12` replay akışında `+50 m` lookahead ile komşu `15/9-F-1` riskleri yakalandı |
 
 ---
 

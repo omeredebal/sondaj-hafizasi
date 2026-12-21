@@ -17,6 +17,7 @@ RUN pip install --no-cache-dir \
     "pydantic>=2.7" \
     "requests>=2.32" \
     "oracledb>=2.3" \
+    "python-tds>=1.15" \
     "pika>=1.3" \
     "pytest>=8.2"
 

@@ -163,6 +163,16 @@
 
         <div class="map-coords mono" id="mapCoords">37.4500° K · 42.3200° D</div>
 
+        <!-- Faz 3 (Opsiyonel) Canlı Matkap Uyarı Paneli (yalnızca uyarı geldiğinde açılır) -->
+        <div id="liveAlertPanel" class="live-alert-panel hidden" aria-live="polite">
+          <div class="live-alert-head">
+            <span class="live-pulse"></span>
+            <strong>Canlı Sondaj Uyarısı (RabbitMQ · SignalR)</strong>
+            <button id="btnCloseLiveAlert" class="btn-ghost" type="button" aria-label="Gizle">✕</button>
+          </div>
+          <ul id="liveAlertList" class="live-alert-list"></ul>
+        </div>
+
         <div class="map-legend">
           <span class="leg"><i class="sw sw-well"></i>Kuyu</span>
           <span class="leg"><i class="sw sw-plan"></i>Plan</span>
@@ -267,6 +277,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

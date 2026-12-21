@@ -111,7 +111,7 @@ public sealed record FederationCostDto(
     string EventType,
     string? FormationName,
     long EventCount,
-    double TotalNptHours,
+    decimal TotalNptHours,
     string? RigCode,
     decimal? DayRateUsd,
     decimal? EstimatedNptCostUsd,

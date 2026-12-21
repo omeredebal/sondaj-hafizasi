@@ -56,8 +56,9 @@ geoserver-init:
 	docker compose --profile etl run --rm etl geoserver_bootstrap/bootstrap_geoserver.py
 
 federation-init:
-	docker exec -i sondaj-mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$(grep MSSQL_SA_PASSWORD .env | cut -d '=' -f2)" -C -i /seed/mssql_init.sql
+	docker compose --profile etl run --rm -e MSSQL_HOST=mssql etl scripts/seed_mssql.py
 	docker exec -i sondaj-postgis psql -U postgres -d sondaj_db -f /opt/sondaj-sql/006_federation_fdw.sql
+	docker compose --profile etl run --rm etl -c "from etl.src.adapters.oracle_master import sync_oracle_well_master; print('Oracle synced:', sync_oracle_well_master())"
 
 test:
 	docker compose --profile etl run --rm etl -m pytest etl/tests -v
