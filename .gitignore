@@ -1,0 +1,29 @@
+# Ortam ve gizli anahtarlar
+.env
+*.local
+
+# Büyük ham veri setleri (Volve 40k dosya repoya eklenmez)
+data/raw/volve/*
+!data/raw/volve/.gitkeep
+data/raw/turkey_synthetic/*.csv
+data/raw/turkey_synthetic/*.json
+!data/raw/turkey_synthetic/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+
+# OS & IDE
+.DS_Store
+.vscode/
+.idea/

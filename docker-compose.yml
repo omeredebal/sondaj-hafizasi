@@ -1,0 +1,251 @@
+name: sondaj-hafizasi
+
+networks:
+  sondaj-net:
+    driver: bridge
+
+volumes:
+  postgis_data:
+  pgbackrest_repo:
+  geoserver_data:
+  mssql_data:
+  oracle_data:
+  rabbitmq_data:
+
+services:
+  # ============================================================================
+  # FAZ 1 & FAZ 2 — ÇEKİRDEK SERVİSLER (Varsayılan)
+  # ============================================================================
+  postgis:
+    build:
+      context: ./docker/postgis
+      dockerfile: Dockerfile
+    container_name: sondaj-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sondaj_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-SondajPostgis!2026}
+      POSTGRES_INITDB_ARGS: "--data-checksums --encoding=UTF8"
+    command:
+      - "postgres"
+      - "-c"
+      - "wal_level=replica"
+      - "-c"
+      - "max_wal_senders=3"
+      - "-c"
+      - "shared_buffers=256MB"
+      - "-c"
+      - "work_mem=32MB"
+      - "-c"
+      - "effective_cache_size=1GB"
+      - "-c"
+      - "random_page_cost=1.1"
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+      - pgbackrest_repo:/var/lib/pgbackrest
+      - ./db/migrations/001_extensions_and_schemas.sql:/docker-entrypoint-initdb.d/001_extensions_and_schemas.sql:ro
+      - ./db/migrations/002_core_tables.sql:/docker-entrypoint-initdb.d/002_core_tables.sql:ro
+      - ./db/migrations/003_indexes_and_constraints.sql:/docker-entrypoint-initdb.d/003_indexes_and_constraints.sql:ro
+      - ./db/migrations/004_risk_analysis_functions.sql:/docker-entrypoint-initdb.d/004_risk_analysis_functions.sql:ro
+      - ./db/migrations/005_rls_security.sql:/docker-entrypoint-initdb.d/005_rls_security.sql:ro
+      - ./db/migrations/007_telemetry_partitions.sql:/docker-entrypoint-initdb.d/007_telemetry_partitions.sql:ro
+      - ./db/migrations/008_geoserver_views.sql:/docker-entrypoint-initdb.d/008_geoserver_views.sql:ro
+      - ./db/migrations:/opt/sondaj-sql:ro
+    networks:
+      - sondaj-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-sondaj_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  geoserver:
+    image: kartoza/geoserver:2.28.4
+    container_name: sondaj-geoserver
+    restart: unless-stopped
+    environment:
+      GEOSERVER_ADMIN_USER: ${GEOSERVER_ADMIN_USER:-admin}
+      GEOSERVER_ADMIN_PASSWORD: ${GEOSERVER_ADMIN_PASSWORD:-SondajGeo!2026}
+      INITIAL_MEMORY: 1G
+      MAXIMUM_MEMORY: 2G
+      STABLE_EXTENSIONS: vectortiles-plugin,wps-plugin
+      SAMPLE_DATA: "false"
+      EXISTING_DATA_DIR: "false"
+    ports:
+      - "${GEOSERVER_PORT:-8080}:8080"
+    volumes:
+      - geoserver_data:/opt/geoserver/data_dir
+    depends_on:
+      postgis:
+        condition: service_healthy
+    networks:
+      - sondaj-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/geoserver/web/ > /dev/null"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+      start_period: 50s
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+    container_name: sondaj-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__PostGIS: "Host=postgis;Port=5432;Database=${POSTGRES_DB:-sondaj_db};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-SondajPostgis!2026}"
+      GeoServer__PublicUrl: "/geoserver"
+    ports:
+      - "${API_PORT:-5050}:8080"
+    depends_on:
+      postgis:
+        condition: service_healthy
+    networks:
+      - sondaj-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/api/health > /dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: sondaj-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-3000}:80"
+    volumes:
+      - ./src/web:/usr/share/nginx/html:ro
+      - ./docker/web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
+      - geoserver
+    networks:
+      - sondaj-net
+
+  # ============================================================================
+  # ETL / VERİ YÜKLEME, TEST VE BENCHMARK (--profile etl)
+  # ============================================================================
+  etl:
+    build:
+      context: .
+      dockerfile: docker/etl/Dockerfile
+    container_name: sondaj-etl
+    profiles: ["etl"]
+    environment:
+      PG_DSN: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-SondajPostgis!2026}@postgis:5432/${POSTGRES_DB:-sondaj_db}"
+      GEOSERVER_URL: "http://geoserver:8080/geoserver/rest"
+      GEOSERVER_USER: ${GEOSERVER_ADMIN_USER:-admin}
+      GEOSERVER_PASSWORD: ${GEOSERVER_ADMIN_PASSWORD:-SondajGeo!2026}
+      ORACLE_DSN: "oracle:1521/FREEPDB1"
+      ORACLE_USER: ${ORACLE_APP_USER:-sondaj_ora}
+      ORACLE_PASSWORD: ${ORACLE_APP_PASSWORD:-SondajOra!2026}
+      RABBITMQ_URL: "amqp://${RABBITMQ_USER:-sondaj_mq}:${RABBITMQ_PASS:-RabbitMq!2026}@rabbitmq:5672/"
+    volumes:
+      - ./data:/app/data
+      - ./docs/benchmarks:/app/benchmarks
+    depends_on:
+      postgis:
+        condition: service_healthy
+    networks:
+      - sondaj-net
+
+  # ============================================================================
+  # FEDERASYON PROFİLİ — ORACLE & MS SQL SERVER (--profile federation)
+  # ============================================================================
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: sondaj-mssql
+    profiles: ["federation"]
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-MssqlStrong!Pass2026}
+    ports:
+      - "${MSSQL_PORT:-1433}:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+      - ./db/seed/mssql_init.sql:/seed/mssql_init.sql:ro
+    networks:
+      - sondaj-net
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "${MSSQL_SA_PASSWORD:-MssqlStrong!Pass2026}", "-Q", "SELECT 1", "-C"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart
+    container_name: sondaj-oracle
+    profiles: ["federation"]
+    restart: unless-stopped
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-OracleStrong!2026}
+      APP_USER: ${ORACLE_APP_USER:-sondaj_ora}
+      APP_USER_PASSWORD: ${ORACLE_APP_PASSWORD:-SondajOra!2026}
+    ports:
+      - "${ORACLE_PORT:-1521}:1521"
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+      - ./db/seed/oracle_init.sql:/container-entrypoint-initdb.d/01_init.sql:ro
+    networks:
+      - sondaj-net
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+
+  # ============================================================================
+  # FAZ 3 (OPSİYONEL) — CANLI UYARI PROFİLİ (--profile realtime)
+  # ============================================================================
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: sondaj-rabbitmq
+    profiles: ["realtime"]
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-sondaj_mq}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-RabbitMq!2026}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - sondaj-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+
+  realtime-worker:
+    build:
+      context: .
+      dockerfile: docker/worker/Dockerfile
+    container_name: sondaj-realtime-worker
+    profiles: ["realtime"]
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__PostGIS: "Host=postgis;Port=5432;Database=${POSTGRES_DB:-sondaj_db};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-SondajPostgis!2026}"
+      RabbitMQ__Host: "rabbitmq"
+      RabbitMQ__User: ${RABBITMQ_USER:-sondaj_mq}
+      RabbitMQ__Password: ${RABBITMQ_PASS:-RabbitMq!2026}
+    ports:
+      - "${WORKER_PORT:-5051}:8080"
+    depends_on:
+      postgis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - sondaj-net

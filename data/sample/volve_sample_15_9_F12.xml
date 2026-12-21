@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<trajectorys xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1">
+  <trajectory uidWell="NO-15-9-F-12" uidWellbore="15/9-F-12" uid="traj-f12-sample">
+    <nameWell>15/9-F-12</nameWell>
+    <nameWellbore>15/9-F-12</nameWellbore>
+    <name>Volve 15/9-F-12 Sample WITSML Trajectory (ED50 UTM 31N)</name>
+    <trajectoryStation uid="st-01"><md uom="m">0.0</md><tvd uom="m">0.00</tvd><incl uom="dega">0.0</incl><azi uom="dega">0.0</azi><dispNs uom="m">0.00</dispNs><dispEw uom="m">0.00</dispEw></trajectoryStation>
+    <trajectoryStation uid="st-02"><md uom="m">400.0</md><tvd uom="m">400.00</tvd><incl uom="dega">0.0</incl><azi uom="dega">115.0</azi><dispNs uom="m">0.00</dispNs><dispEw uom="m">0.00</dispEw></trajectoryStation>
+    <trajectoryStation uid="st-03"><md uom="m">800.0</md><tvd uom="m">798.36</tvd><incl uom="dega">9.0</incl><azi uom="dega">118.0</azi><dispNs uom="m">-14.72</dispNs><dispEw uom="m">27.68</dispEw></trajectoryStation>
+    <trajectoryStation uid="st-04"><md uom="m">1200.0</md><tvd uom="m">1184.02</tvd><incl uom="dega">21.0</incl><azi uom="dega">120.0</azi><dispNs uom="m">-65.43</dispNs><dispEw uom="m">117.71</dispEw></trajectoryStation>
+    <trajectoryStation uid="st-05"><md uom="m">1600.0</md><tvd uom="m">1538.07</tvd><incl uom="dega">34.0</incl><azi uom="dega">122.0</azi><dispNs uom="m">-160.94</dispNs><dispEw uom="m">275.30</dispEw></trajectoryStation>
+    <trajectoryStation uid="st-06"><md uom="m">2000.0</md><tvd uom="m">1850.80</tvd><incl uom="dega">43.0</incl><azi uom="dega">123.0</azi><dispNs uom="m">-294.77</dispNs><dispEw uom="m">484.98</dispEw></trajectoryStation>
+    <trajectoryStation uid="st-07"><md uom="m">2500.0</md><tvd uom="m">2216.48</tvd><incl uom="dega">43.0</incl><azi uom="dega">123.0</azi><dispNs uom="m">-480.50</dispNs><dispEw uom="m">770.96</dispEw></trajectoryStation>
+    <trajectoryStation uid="st-08"><md uom="m">3000.0</md><tvd uom="m">2602.05</tvd><incl uom="dega">36.0</incl><azi uom="dega">124.0</azi><dispNs uom="m">-655.75</dispNs><dispEw uom="m">1036.11</dispEw></trajectoryStation>
+    <trajectoryStation uid="st-09"><md uom="m">3500.0</md><tvd uom="m">3023.49</tvd><incl uom="dega">29.0</incl><azi uom="dega">125.0</azi><dispNs uom="m">-807.63</dispNs><dispEw uom="m">1257.49</dispEw></trajectoryStation>
+  </trajectory>
+</trajectorys>

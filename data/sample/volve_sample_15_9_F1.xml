@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<trajectorys xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1">
+  <trajectory uidWell="NO-15-9-F-1" uidWellbore="15/9-F-1" uid="traj-f1-sample">
+    <nameWell>15/9-F-1</nameWell>
+    <nameWellbore>15/9-F-1</nameWellbore>
+    <name>Volve 15/9-F-1 Sample WITSML Trajectory (ED50 UTM 31N)</name>
+    <trajectoryStation uid="st-01"><md uom="m">0.0</md><incl uom="dega">0.0</incl><azi uom="dega">0.0</azi></trajectoryStation>
+    <trajectoryStation uid="st-02"><md uom="m">500.0</md><incl uom="dega">1.0</incl><azi uom="dega">112.0</azi></trajectoryStation>
+    <trajectoryStation uid="st-03"><md uom="m">1000.0</md><incl uom="dega">14.0</incl><azi uom="dega">116.0</azi></trajectoryStation>
+    <trajectoryStation uid="st-04"><md uom="m">1500.0</md><incl uom="dega">28.0</incl><azi uom="dega">119.0</azi></trajectoryStation>
+    <trajectoryStation uid="st-05"><md uom="m">2000.0</md><incl uom="dega">38.0</incl><azi uom="dega">121.0</azi></trajectoryStation>
+    <trajectoryStation uid="st-06"><md uom="m">2600.0</md><incl uom="dega">41.0</incl><azi uom="dega">122.0</azi></trajectoryStation>
+    <trajectoryStation uid="st-07"><md uom="m">3300.0</md><incl uom="dega">35.0</incl><azi uom="dega">122.0</azi></trajectoryStation>
+  </trajectory>
+</trajectorys>

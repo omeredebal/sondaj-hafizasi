@@ -1,0 +1,109 @@
+{
+  "wells": [
+    {
+      "uwi": "NO-15-9-F-12",
+      "well_name": "15/9-F-12",
+      "wellbore_name": "15/9-F-12",
+      "rig_code": "MAERSK-INS",
+      "rkb_elevation_m": 54.9,
+      "water_depth_m": -91.0,
+      "raw_x": 435050.0,
+      "raw_y": 6478570.0,
+      "spud_date": "2007-11-18",
+      "completion_date": "2008-02-10",
+      "witsml_file": "volve_sample_15_9_F12.xml",
+      "formation_tops": [
+        {"formation_name": "Utsira Fm", "top_md_m": 800, "base_md_m": 1550, "lithology": "Sandstone"},
+        {"formation_name": "Shetland Group", "top_md_m": 1550, "base_md_m": 2550, "lithology": "Limestone / Marl"},
+        {"formation_name": "Draupne Fm", "top_md_m": 2550, "base_md_m": 2880, "lithology": "Organic Shale"},
+        {"formation_name": "Hugin Fm", "top_md_m": 2880, "base_md_m": 3500, "lithology": "Reservoir Sandstone"}
+      ],
+      "ddr_records": [
+        {
+          "report_date": "2007-12-14",
+          "md_start_m": 2120.0,
+          "md_end_m": 2145.0,
+          "iadc_code": "LC",
+          "npt_hours": 18.5,
+          "mud_weight_sg": 1.38,
+          "raw_text": "Severe mud losses observed in fractured Shetland chalk at 2120m MD. Pumped 45 m3 LCM pill and regained partial returns."
+        },
+        {
+          "report_date": "2008-01-03",
+          "md_start_m": 2690.0,
+          "md_end_m": 2710.0,
+          "iadc_code": null,
+          "npt_hours": 14.0,
+          "mud_weight_sg": 1.46,
+          "raw_text": "Experienced tight hole and sloughing shale cavings across Draupne interval. Performed back-reaming and increased mud weight."
+        },
+        {
+          "report_date": "2008-01-19",
+          "md_start_m": 3120.0,
+          "md_end_m": 3130.0,
+          "iadc_code": "SP",
+          "npt_hours": 32.0,
+          "mud_weight_sg": 1.44,
+          "raw_text": "Differential sticking across depleted Hugin sand. Worked pipe and performed jarring operations for 12 hours until freed."
+        }
+      ]
+    },
+    {
+      "uwi": "NO-15-9-F-1",
+      "well_name": "15/9-F-1",
+      "wellbore_name": "15/9-F-1",
+      "rig_code": "MAERSK-INS",
+      "rkb_elevation_m": 54.9,
+      "water_depth_m": -91.0,
+      "raw_x": 435180.0,
+      "raw_y": 6478490.0,
+      "spud_date": "2013-07-04",
+      "completion_date": "2013-09-22",
+      "witsml_file": "volve_sample_15_9_F1.xml",
+      "formation_tops": [
+        {"formation_name": "Utsira Fm", "top_md_m": 820, "base_md_m": 1580, "lithology": "Sandstone"},
+        {"formation_name": "Shetland Group", "top_md_m": 1580, "base_md_m": 2520, "lithology": "Limestone / Marl"},
+        {"formation_name": "Draupne Fm", "top_md_m": 2520, "base_md_m": 2840, "lithology": "Organic Shale"},
+        {"formation_name": "Hugin Fm", "top_md_m": 2840, "base_md_m": 3300, "lithology": "Reservoir Sandstone"}
+      ],
+      "ddr_records": [
+        {
+          "report_date": "2013-08-09",
+          "md_start_m": 2180.0,
+          "md_end_m": 2195.0,
+          "iadc_code": null,
+          "npt_hours": 22.0,
+          "mud_weight_sg": 1.40,
+          "raw_text": "Partial lost circulation encountered while drilling Shetland limestone. Spotted LCM pill and cured losses."
+        },
+        {
+          "report_date": "2013-08-29",
+          "md_start_m": 2660.0,
+          "md_end_m": 2675.0,
+          "iadc_code": "WC",
+          "npt_hours": 11.5,
+          "mud_weight_sg": 1.45,
+          "raw_text": "Wellbore instability and overpull noted in Draupne shale section with heavy cavings on shakers."
+        }
+      ]
+    }
+  ],
+  "planned_wells": [
+    {
+      "plan_name": "VOLVE-15-9-F-PLAN-01",
+      "description": "Volve Blok 15/9 Hugin hedefi için planlanan yeni geliştirme kuyusu (F-12 ve F-1 komşusu)",
+      "rkb_elevation_m": 54.9,
+      "raw_x": 435120.0,
+      "raw_y": 6478530.0,
+      "stations": [
+        {"md": 0, "inc": 0, "azi": 0},
+        {"md": 450, "inc": 0.5, "azi": 115},
+        {"md": 900, "inc": 12.0, "azi": 118},
+        {"md": 1400, "inc": 26.0, "azi": 120},
+        {"md": 1950, "inc": 40.0, "azi": 122},
+        {"md": 2550, "inc": 42.0, "azi": 122},
+        {"md": 3250, "inc": 34.0, "azi": 124}
+      ]
+    }
+  ]
+}

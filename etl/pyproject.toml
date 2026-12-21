@@ -1,0 +1,21 @@
+[project]
+name = "sondaj-hafizasi-etl"
+version = "2.0.0"
+description = "3B CBS tabanlı sondaj risk analizi ve DDR ETL hattı"
+requires-python = ">=3.11"
+dependencies = [
+    "psycopg[binary]>=3.2",
+    "pyproj>=3.6",
+    "lxml>=5.2",
+    "pydantic>=2.7",
+    "requests>=2.32",
+    "oracledb>=2.3",
+    "pika>=1.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.2"]
+
+[tool.pytest.ini_options]
+pythonpath = [".."]
+testpaths = ["tests"]
