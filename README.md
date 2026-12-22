@@ -31,6 +31,14 @@
 
 ---
 
+## Canlı Demo (75 sn)
+
+https://github.com/user-attachments/assets/1428b6d4-cd2a-4de2-8a61-caa4d2ee35a1
+
+> **75 saniyelik uçtan uca akış:** Gabar TUREF TM42 (`EPSG:5258`) · Plan A vs riskten kaçınan Plan B (`302,3 sa → 0,0 sa`) · Anizotropik 3B GiST koridoru · Ham Türkçe DDR kanıtı, GeoServer WMS Isı Haritası & Uydu · Trakya TM27 & Equinor Volve (WITSML 1.4.1) · ED50→TUREF doğrulaması & Oracle 23ai / MS SQL (`tds_fdw`) federasyonu · RabbitMQ + SignalR canlı `+50 m` lookahead uyarısı.
+
+---
+
 ## Sistem Mimarisi
 
 ```mermaid
